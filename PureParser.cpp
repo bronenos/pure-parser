@@ -54,10 +54,8 @@ std::string PureParser::parse(std::string formula, bool collapse) {
         std::smatch collapseMatch;
 
         std::string collapsed = frame.replacement.value();
-        return collapsed;
-
         while (true) {
-            const std::string result = std::regex_replace(collapsed, collapseExpr, "$1", std::regex_constants::format_no_copy);
+            const std::string result = std::regex_replace(collapsed, collapseExpr, "$1");
 
             if (result == collapsed) {
                 break;
@@ -67,8 +65,6 @@ std::string PureParser::parse(std::string formula, bool collapse) {
             }
         }
 
-        return collapsed;
-
         return trim(collapsed);
     }
     else {
@@ -76,46 +72,45 @@ std::string PureParser::parse(std::string formula, bool collapse) {
     }
 }
 
-PureElement PureParser::parseFrame(std::string source) {
-    std::pair<uint32_t, uint32_t> range = std::make_pair(0, source.length());
+PureElement PureParser::parseFrame(const std::string source) {
+    auto since = source.begin();
+    auto till = source.end();
+
     std::string output;
     bool foundUnknown = false;
-
     std::optional<bool> skipAlias;
-    bool shouldHandle = false;
 
     std::regex aliasExpr("^\\s*(:[^:]+:)");
     std::smatch aliasMatch;
-
     if (std::regex_search(source, aliasMatch, aliasExpr)) {
         const auto firstSub = aliasMatch.str(1);
         const auto alias = firstSub.substr(1, firstSub.length() - 2);
         skipAlias = (_enabledAliases.find(alias) == _enabledAliases.end());
-        range.first = aliasMatch.position() + aliasMatch.size();
-        shouldHandle = true;
+        since = source.begin() + aliasMatch.position() + aliasMatch.length();
     }
-
-    std::regex payloadExpr("^\\s*(\\S+)");
-    std::smatch payloadMatch;
-
-    if (std::regex_search(source, payloadMatch, payloadExpr)) {
-        skipAlias = std::nullopt;
-        shouldHandle = true;
-    }
-
-    if (!shouldHandle) {
-        return PureElement(PureElementTypeFrame, source.length(), source);
+    else {
+        std::regex payloadExpr("^\\s*\\S+");
+        std::smatch payloadMatch;
+        if (std::regex_search(since, till, payloadMatch, payloadExpr)) {
+            skipAlias = std::nullopt;
+        }
+        else {
+            return PureElement(PureElementTypeFrame, source.length(), source);
+        }
     }
 
     while (true) {
-        const auto elementPointer = source.find(cfg_element_token, range.first);
-        const auto separatorPointer = source.find(cfg_separator_token, range.first);
+        const int sinceIndex = since - source.begin();
+        const int tillIndex = till - source.begin();
+
+        const auto elementPointer = source.find(cfg_element_token, sinceIndex);
+        const auto separatorPointer = source.find(cfg_separator_token, sinceIndex);
 
         if (elementPointer != std::string::npos && elementPointer < separatorPointer) {
-            const auto prefix = substringInRange(source, range.first, elementPointer);
+            const auto prefix = substringInRange(source, sinceIndex, elementPointer);
             output += prefix;
 
-            const std::string slice = substringInRange(source, elementPointer + cfg_element_token.length(), range.second);
+            const std::string slice = substringInRange(source, elementPointer, tillIndex);
             const auto element = parseElement(slice);
 
             if (element.replacement.has_value()) {
@@ -130,44 +125,71 @@ PureElement PureParser::parseFrame(std::string source) {
                 }
             }
 
-            range.first = elementPointer + + cfg_element_token.length() + element.length;
+            since = source.begin() + elementPointer + element.length;
         }
         else if (separatorPointer != std::string::npos) {
-            const auto prefix = substringInRange(source, range.first, separatorPointer);
+            const auto prefix = substringInRange(source, sinceIndex, separatorPointer);
             output += prefix;
 
-            range = std::make_pair(range.first, separatorPointer);
+            till = source.begin() + separatorPointer;
 
             break;
         }
         else {
-            const auto rest = substringInRange(source, range.first, range.second);
+            const auto rest = substringInRange(source, sinceIndex, tillIndex);
             output += rest;
 
             break;
         }
     }
 
+    const int tillIndex = till - source.begin();
     if (foundUnknown || skipAlias == true) {
-        return PureElement(PureElementTypeFrame, range.second, std::nullopt);
+        return PureElement(PureElementTypeFrame, tillIndex, std::nullopt);
     }
     else {
-        return PureElement(PureElementTypeFrame, range.second, output);
+        return PureElement(PureElementTypeFrame, tillIndex, output);
     }
 }
 
 PureElement PureParser::parseElement(std::string source) {
-    const auto blockElement = parseBlockElement(source);
-    if (blockElement.length > 0) {
-        return blockElement;
+    const std::string token = cfg_element_token;
+    const int token_len = token.length();
+
+    if (source.length() < token_len + 1) {
+        return PureElement(PureElementTypeUnknown, 0, std::nullopt);
     }
 
-    const auto variableElement = parseVariableElement(source);
-    return variableElement;
+    if (source.find(token) != 0) {
+        return PureElement(PureElementTypeUnknown, token_len, std::nullopt);
+    }
+
+    const auto payload = source.substr(1);
+
+    const auto blockElement = parseBlockElement(payload);
+    if (blockElement.length > 0) {
+        return blockElement.withLengthEnlargedBy(token_len);
+    }
+
+    const auto variableElement = parseVariableElement(payload);
+    if (variableElement.length > 0) {
+        return variableElement.withLengthEnlargedBy(token_len);
+    }
+
+    return PureElement(PureElementTypeUnknown, token_len, std::nullopt);
 }
 
 PureElement PureParser::parseBlockElement(std::string source) {
-    if (source.find(cfg_block_opener_token) != 0) {
+    const std::string opener_token = cfg_block_opener_token;
+    const int opener_token_len = opener_token.length();
+
+    const std::string closer_token = cfg_block_closer_token;
+    const int closer_token_len = closer_token.length();
+
+    const std::string separator_token = cfg_separator_token;
+    const int separator_token_len = separator_token.length();
+
+    if (source.find(opener_token) != 0) {
         return PureElement(PureElementTypeBlock, 0, std::nullopt);
     }
 
@@ -175,29 +197,44 @@ PureElement PureParser::parseBlockElement(std::string source) {
     std::optional<std::string> result;
 
     for (auto it = source.begin(), end = source.end(); it < end; it++) {
-        if (*it == cfg_block_opener_token.front()) {
+        if (*it == opener_token.front()) {
             depth++;
         }
-        else if (*it == cfg_block_closer_token.front() && --depth == 0) {
-            const uint32_t index = it - source.begin();
-            auto content = source.substr(1, index - 1);
+        else if (*it == closer_token.front() && --depth == 0) {
+            const uint32_t content_len = it - source.begin() - opener_token_len;
+            const uint32_t total_len = opener_token_len + content_len + closer_token_len;
+            auto content = source.substr(opener_token_len, content_len);
 
+            std::string last_content = content;
             while (content.length() > 0) {
-                const auto element = parseElement(content);
+                const int separatorIndex = findSeparator(content);
 
-                result = result.has_value() ? result : element.replacement;
-                content = content.substr(element.length);
+                if (separatorIndex == std::string::npos) {
+                    const auto frame = parseFrame(content);
 
-                if (content.find(cfg_separator_token) == 0) {
-                    content = content.substr(cfg_separator_token.length());
+                    if (frame.replacement.has_value()) {
+                        return PureElement(PureElementTypeBlock, total_len, frame.replacement);
+                    }
+                }
+                else {
+                    const std::string frame_src = content.substr(0, separatorIndex);
+                    const auto frame = parseFrame(frame_src);
+
+                    content = content.substr(separatorIndex + separator_token_len);
+
+                    if (frame.replacement.has_value()) {
+                        return PureElement(PureElementTypeBlock, total_len, frame.replacement);
+                    }
+                }
+
+                if (content == last_content) {
+                    return PureElement(PureElementTypeBlock, total_len, std::nullopt);
                 }
             }
-
-            return PureElement(PureElementTypeBlock, index + 1, result);
         }
     }
 
-    return PureElement(PureElementTypeBlock, source.length(), std::nullopt);
+    return PureElement(PureElementTypeBlock, 0, std::nullopt);
 }
 
 PureElement PureParser::parseVariableElement(std::string source) {
@@ -228,6 +265,29 @@ PureElement PureParser::parseVariableElement(std::string source) {
 
 std::string PureParser::substringInRange(std::string string, int since, int till) {
     return string.substr(since, till - since);
+}
+
+long long PureParser::findSeparator(std::string string) {
+    int depth = 0;
+
+    for (auto it = string.begin(), end = string.end(); it < end; it++) {
+        if (*it == cfg_block_opener_token.front()) {
+            depth++;
+        }
+        else if (*it == cfg_block_closer_token.front()) {
+            depth--;
+        }
+        else if (depth == 0 && *it == cfg_separator_token.front()) {
+            const int since = it - string.begin();
+            const int index = string.find(cfg_separator_token, since);
+
+            if (index == since) {
+                return index;
+            }
+        }
+    }
+
+    return std::string::npos;
 }
 
 std::string PureParser::trim(std::string string) {

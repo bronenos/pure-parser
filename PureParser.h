@@ -23,6 +23,14 @@ struct PureElement {
     : type(type)
     , length(length)
     , replacement(replacement) { }
+
+    PureElement withLength(int len) const {
+        return PureElement(type, len, replacement);
+    }
+
+    PureElement withLengthEnlargedBy(int len) const {
+        return withLength(length + len);
+    }
 };
 
 class PureParser {
@@ -47,6 +55,7 @@ private:
     PureElement parseVariableElement(std::string source);
 
     std::string substringInRange(std::string string, int since, int till);
+    long long findSeparator(std::string string);
     std::string trim(std::string string);
 
 private:

@@ -51,7 +51,7 @@
     <property name="RunOnceActivity.ShowReadmeOnStart" value="true" />
     <property name="SHARE_PROJECT_CONFIGURATION_FILES" value="true" />
     <property name="WebServerToolWindowFactoryState" value="false" />
-    <property name="settings.editor.selected.configurable" value="editor.preferences.fonts.default" />
+    <property name="settings.editor.selected.configurable" value="reference.settingsdialog.IDE.editor.colors.General" />
   </component>
   <component name="RunManager">
     <configuration name="PureParser" type="CMakeRunConfiguration" factoryName="Application" PASS_PARENT_ENVS_2="true" PROJECT_NAME="PureParser" TARGET_NAME="PureParser" CONFIG_NAME="Debug" RUN_PATH="$PROJECT_DIR$/cmake-build-debug/PureParser-check">
@@ -87,50 +87,69 @@
       <screen x="0" y="23" width="1440" height="877" />
     </state>
     <state x="184" y="123" key="#com.intellij.execution.impl.EditConfigurationsDialog/0.23.1440.877@0.23.1440.877" timestamp="1575094317275" />
-    <state width="1398" height="282" key="GridCell.Tab.0.bottom" timestamp="1575096111653">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.0.bottom" timestamp="1575137027915">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.0.bottom/0.23.1440.877@0.23.1440.877" timestamp="1575096111653" />
-    <state width="1398" height="282" key="GridCell.Tab.0.center" timestamp="1575096111652">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.0.bottom/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027915" />
+    <state width="2518" height="328" key="GridCell.Tab.0.center" timestamp="1575137027915">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.0.center/0.23.1440.877@0.23.1440.877" timestamp="1575096111652" />
-    <state width="1398" height="282" key="GridCell.Tab.0.left" timestamp="1575096111652">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.0.center/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027915" />
+    <state width="2518" height="328" key="GridCell.Tab.0.left" timestamp="1575137027914">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.0.left/0.23.1440.877@0.23.1440.877" timestamp="1575096111652" />
-    <state width="1398" height="282" key="GridCell.Tab.0.right" timestamp="1575096111653">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.0.left/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027914" />
+    <state width="2518" height="328" key="GridCell.Tab.0.right" timestamp="1575137027915">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.0.right/0.23.1440.877@0.23.1440.877" timestamp="1575096111653" />
-    <state width="1398" height="282" key="GridCell.Tab.1.bottom" timestamp="1575096112429">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.0.right/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027915" />
+    <state width="2518" height="328" key="GridCell.Tab.1.bottom" timestamp="1575137027916">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.1.bottom/0.23.1440.877@0.23.1440.877" timestamp="1575096112429" />
-    <state width="1398" height="282" key="GridCell.Tab.1.center" timestamp="1575096112428">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.1.bottom/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027916" />
+    <state width="2518" height="328" key="GridCell.Tab.1.center" timestamp="1575137027916">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.1.center/0.23.1440.877@0.23.1440.877" timestamp="1575096112428" />
-    <state width="1398" height="282" key="GridCell.Tab.1.left" timestamp="1575096112427">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.1.center/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027916" />
+    <state width="2518" height="328" key="GridCell.Tab.1.left" timestamp="1575137027916">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.1.left/0.23.1440.877@0.23.1440.877" timestamp="1575096112427" />
-    <state width="1398" height="282" key="GridCell.Tab.1.right" timestamp="1575096112428">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.1.left/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027916" />
+    <state width="2518" height="328" key="GridCell.Tab.1.right" timestamp="1575137027916">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state width="1398" height="282" key="GridCell.Tab.1.right/0.23.1440.877@0.23.1440.877" timestamp="1575096112428" />
-    <state x="221" y="100" key="SettingsEditor" timestamp="1575046603864">
-      <screen x="0" y="23" width="1440" height="877" />
+    <state width="2518" height="328" key="GridCell.Tab.1.right/0.23.2560.1417@0.23.2560.1417" timestamp="1575137027916" />
+    <state x="393" y="147" key="SettingsEditor" timestamp="1575128941110">
+      <screen x="0" y="23" width="2560" height="1417" />
     </state>
     <state x="221" y="100" key="SettingsEditor/0.23.1440.877@0.23.1440.877" timestamp="1575046603864" />
+    <state x="393" y="147" key="SettingsEditor/0.23.2560.1417@0.23.2560.1417" timestamp="1575128941110" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/main.cpp</url>
-          <line>19</line>
-          <option name="timeStamp" value="3" />
+          <url>file://$PROJECT_DIR$/PureParser.cpp</url>
+          <line>88</line>
+          <option name="timeStamp" value="23" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/PureParser.cpp</url>
+          <line>209</line>
+          <option name="timeStamp" value="25" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/PureParser.cpp</url>
+          <line>284</line>
+          <option name="timeStamp" value="26" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
