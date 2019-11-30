@@ -77,7 +77,7 @@ std::string PureParser::parse(std::string formula, bool collapse) {
 }
 
 PureElement PureParser::parseFrame(std::string source) {
-    std::pair<uint32_t, uint32_t> range;
+    std::pair<uint32_t, uint32_t> range = std::make_pair(0, source.length());
     std::string output;
     bool foundUnknown = false;
 
@@ -91,7 +91,7 @@ PureElement PureParser::parseFrame(std::string source) {
         const auto firstSub = aliasMatch.str(1);
         const auto alias = firstSub.substr(1, firstSub.length() - 2);
         skipAlias = (_enabledAliases.find(alias) == _enabledAliases.end());
-        range = std::make_pair(aliasMatch.position() + aliasMatch.size(), source.length());
+        range.first = aliasMatch.position() + aliasMatch.size();
         shouldHandle = true;
     }
 
@@ -108,8 +108,8 @@ PureElement PureParser::parseFrame(std::string source) {
     }
 
     while (true) {
-        const auto elementPointer = source.find(cfg_element_token);
-        const auto separatorPointer = source.find(cfg_separator_token);
+        const auto elementPointer = source.find(cfg_element_token, range.first);
+        const auto separatorPointer = source.find(cfg_separator_token, range.first);
 
         if (elementPointer != std::string::npos && elementPointer < separatorPointer) {
             const auto prefix = substringInRange(source, range.first, elementPointer);
@@ -128,9 +128,9 @@ PureElement PureParser::parseFrame(std::string source) {
                     case PureElementTypeVariable: foundUnknown = true; break;
                     case PureElementTypeUnknown: break;
                 }
-
-                range = std::make_pair(elementPointer + cfg_element_token.length(), element.length);
             }
+
+            range.first = elementPointer + + cfg_element_token.length() + element.length;
         }
         else if (separatorPointer != std::string::npos) {
             const auto prefix = substringInRange(source, range.first, separatorPointer);

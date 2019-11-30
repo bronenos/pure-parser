@@ -37,6 +37,48 @@
 					<DistClean command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
 				</MakeCommands>
 			</Target>
+			<Target title="PureParser-check">
+				<Option output="/Users/bronenos/Development/PureParser/cmake-build-debug/PureParser-check" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/Users/bronenos/Development/PureParser/cmake-build-debug"/>
+				<Option object_output="./"/>
+				<Option type="1"/>
+				<Option compiler="gcc"/>
+				<Compiler>
+					<Add directory="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/../include/c++/v1"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/11.0.0/include"/>
+					<Add directory="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include"/>
+					<Add directory="/System/Library/Frameworks"/>
+					<Add directory="/Library/Frameworks"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 PureParser-check"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
+			<Target title="PureParser-check/fast">
+				<Option output="/Users/bronenos/Development/PureParser/cmake-build-debug/PureParser-check" prefix_auto="0" extension_auto="0"/>
+				<Option working_dir="/Users/bronenos/Development/PureParser/cmake-build-debug"/>
+				<Option object_output="./"/>
+				<Option type="1"/>
+				<Option compiler="gcc"/>
+				<Compiler>
+					<Add directory="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/../include/c++/v1"/>
+					<Add directory="/usr/local/include"/>
+					<Add directory="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/clang/11.0.0/include"/>
+					<Add directory="/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include"/>
+					<Add directory="/System/Library/Frameworks"/>
+					<Add directory="/Library/Frameworks"/>
+				</Compiler>
+				<MakeCommands>
+					<Build command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 PureParser-check/fast"/>
+					<CompileFile command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 &quot;$file&quot;"/>
+					<Clean command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+					<DistClean command="/usr/bin/make -j8 -f &quot;/Users/bronenos/Development/PureParser/cmake-build-debug/Makefile&quot;  VERBOSE=1 clean"/>
+				</MakeCommands>
+			</Target>
 			<Target title="PureParser">
 				<Option output="/Users/bronenos/Development/PureParser/cmake-build-debug/libPureParser.a" prefix_auto="0" extension_auto="0"/>
 				<Option working_dir="/Users/bronenos/Development/PureParser/cmake-build-debug"/>
@@ -81,12 +123,15 @@
 			</Target>
 		</Build>
 		<Unit filename="/Users/bronenos/Development/PureParser/PureParser.cpp">
+			<Option target="PureParser-check"/>
 			<Option target="PureParser"/>
 		</Unit>
 		<Unit filename="/Users/bronenos/Development/PureParser/PureParser.h">
+			<Option target="PureParser-check"/>
 			<Option target="PureParser"/>
 		</Unit>
 		<Unit filename="/Users/bronenos/Development/PureParser/main.cpp">
+			<Option target="PureParser-check"/>
 			<Option target="PureParser"/>
 		</Unit>
 		<Unit filename="/Users/bronenos/Development/PureParser/CMakeLists.txt">

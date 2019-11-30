@@ -111,6 +111,19 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named PureParser-check
+
+# Build rule for target.
+PureParser-check: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 PureParser-check
+.PHONY : PureParser-check
+
+# fast build rule for target.
+PureParser-check/fast:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/build
+.PHONY : PureParser-check/fast
+
+#=============================================================================
 # Target rules for targets named PureParser
 
 # Build rule for target.
@@ -129,6 +142,7 @@ PureParser.o: PureParser.cpp.o
 
 # target to build an object file
 PureParser.cpp.o:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/PureParser.cpp.o
 	$(MAKE) -f CMakeFiles/PureParser.dir/build.make CMakeFiles/PureParser.dir/PureParser.cpp.o
 .PHONY : PureParser.cpp.o
 
@@ -138,6 +152,7 @@ PureParser.i: PureParser.cpp.i
 
 # target to preprocess a source file
 PureParser.cpp.i:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/PureParser.cpp.i
 	$(MAKE) -f CMakeFiles/PureParser.dir/build.make CMakeFiles/PureParser.dir/PureParser.cpp.i
 .PHONY : PureParser.cpp.i
 
@@ -147,6 +162,7 @@ PureParser.s: PureParser.cpp.s
 
 # target to generate assembly for a file
 PureParser.cpp.s:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/PureParser.cpp.s
 	$(MAKE) -f CMakeFiles/PureParser.dir/build.make CMakeFiles/PureParser.dir/PureParser.cpp.s
 .PHONY : PureParser.cpp.s
 
@@ -156,6 +172,7 @@ main.o: main.cpp.o
 
 # target to build an object file
 main.cpp.o:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/main.cpp.o
 	$(MAKE) -f CMakeFiles/PureParser.dir/build.make CMakeFiles/PureParser.dir/main.cpp.o
 .PHONY : main.cpp.o
 
@@ -165,6 +182,7 @@ main.i: main.cpp.i
 
 # target to preprocess a source file
 main.cpp.i:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/main.cpp.i
 	$(MAKE) -f CMakeFiles/PureParser.dir/build.make CMakeFiles/PureParser.dir/main.cpp.i
 .PHONY : main.cpp.i
 
@@ -174,6 +192,7 @@ main.s: main.cpp.s
 
 # target to generate assembly for a file
 main.cpp.s:
+	$(MAKE) -f CMakeFiles/PureParser-check.dir/build.make CMakeFiles/PureParser-check.dir/main.cpp.s
 	$(MAKE) -f CMakeFiles/PureParser.dir/build.make CMakeFiles/PureParser.dir/main.cpp.s
 .PHONY : main.cpp.s
 
@@ -185,6 +204,7 @@ help:
 	@echo "... depend"
 	@echo "... rebuild_cache"
 	@echo "... edit_cache"
+	@echo "... PureParser-check"
 	@echo "... PureParser"
 	@echo "... PureParser.o"
 	@echo "... PureParser.i"
