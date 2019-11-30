@@ -7,6 +7,14 @@
 #include <utility>
 #include <optional>
 
+struct PureConfig {
+    std::string element_token = "$";
+    std::string block_opener_token = "[";
+    std::string block_closer_token = "]";
+    std::string separator_token = "##";
+    std::string alias_token = ":";
+};
+
 enum PureElementType {
     PureElementTypeFrame,
     PureElementTypeBlock,
@@ -35,10 +43,7 @@ struct PureElement {
 
 class PureParser {
 public:
-    static void check();
-
-public:
-    PureParser();
+    PureParser(PureConfig config = {});
 
     void assignVariable(std::string name, std::string value);
     void discardVariable(std::string name);
@@ -59,8 +64,9 @@ private:
     std::string trim(std::string string);
 
 private:
-    std::map<std::string, std::string> _assignedVariables;
-    std::set<std::string> _enabledAliases;
+    PureConfig _config;
+    std::map<std::string, std::string> _assigned_variables;
+    std::set<std::string> _enabled_aliases;
 };
 
 #endif //PUREPARSER_PUREPARSER_H
