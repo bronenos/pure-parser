@@ -1,0 +1,34 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/Users/bronenos/Development/PureParser/PureParser.cpp
+PureParser.h
+/Users/bronenos/Development/PureParser/PureParser.h
+regex
+-
+iostream
+-
+
+/Users/bronenos/Development/PureParser/PureParser.h
+string
+-
+map
+-
+set
+-
+utility
+-
+optional
+-
+
+/Users/bronenos/Development/PureParser/main.cpp
+PureParser.h
+/Users/bronenos/Development/PureParser/PureParser.h
+iostream
+-
+
