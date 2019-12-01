@@ -6,14 +6,6 @@
 
 #IncludeRegexTransform: 
 
-/Users/bronenos/Development/PureParser/PureParser.cpp
-PureParser.h
-/Users/bronenos/Development/PureParser/PureParser.h
-regex
--
-iostream
--
-
 /Users/bronenos/Development/PureParser/PureParser.h
 string
 -
@@ -29,6 +21,12 @@ optional
 /Users/bronenos/Development/PureParser/main.cpp
 PureParser.h
 /Users/bronenos/Development/PureParser/PureParser.h
+string
+-
+map
+-
+set
+-
 iostream
 -
 

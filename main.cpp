@@ -3,79 +3,126 @@
 //
 
 #include "PureParser.h"
+#include <string>
+#include <map>
+#include <set>
 #include <iostream>
 
-static void runPlainCheck() {
-    PureParser parser;
-    std::cout << "-- Plain check --" << std::endl;
-    std::cout << parser.parse("Hello world", true) << std::endl;
-    std::cout << std::endl;
-}
+struct PureCheckItem {
+    std::string name;
+    std::string formula;
+    std::map<std::string, std::string> variables;
+    std::set<std::string> aliases;
+    std::string result;
 
-static void runVariableCheck() {
-    PureParser parser;
-    parser.assignVariable("name", "Stan");
+    ~PureCheckItem() {
+        PureParser parser;
+        std::cout << "-- " << name << " --" << std::endl;
 
-    std::cout << "-- Variable check --" << std::endl;
-    std::cout << parser.parse("Hello, $name", true) << std::endl;
-    std::cout << std::endl;
-}
+        for (auto &variable : variables) {
+            parser.assignVariable(variable.first, variable.second);
+            std::cout << "Variable[" << variable.first << "] = " << variable.second << std::endl;
+        }
 
-static void runVariableAndBlockvarCheck() {
-    PureParser parser;
-    parser.assignVariable("name", "Stan");
-    parser.assignVariable("anotherName", "Paul");
+        for (auto &alias : aliases) {
+            parser.enableAlias(alias);
+            std::cout << "Alias[" << alias << "]" << std::endl;
+        }
 
-    std::cout << "-- Variable and block-with-variable check --" << std::endl;
-    std::cout << parser.parse("Please wait, $name: we're calling $[$anotherName ## another guy]", true) << std::endl;
-    std::cout << std::endl;
-}
+        const std::string parsed = parser.parse(formula, true);
+        std::cout << "Parsed: " << parsed << std::endl;
 
-static void runVariableAndBlockplainCheck() {
-    PureParser parser;
-    parser.assignVariable("name", "Stan");
+        if (parsed == result) {
+            std::cout << "[OK]" << std::endl;
+        }
+        else {
+            std::cout << "Must be: " << result << std::endl;
+            std::cout << "[FAILED]" << std::endl;
+        }
 
-    std::cout << "-- Variable and block-with-plain check --" << std::endl;
-    std::cout << parser.parse("Please wait, $name: we're calling $[$anotherName ## another guy]", true) << std::endl;
-    std::cout << std::endl;
-}
-
-static void runBlockrichCheck() {
-    PureParser parser;
-    parser.assignVariable("folder", "Documents");
-
-    std::cout << "-- Block-with-rich check --" << std::endl;
-    std::cout << parser.parse("Congrats! You saved it $[in folder '$folder'].", true) << std::endl;
-    std::cout << std::endl;
-}
-
-static void runBlocknoneCheck() {
-    PureParser parser;
-
-    std::cout << "-- Block-none check --" << std::endl;
-    std::cout << parser.parse("Congrats! You saved it $[in folder '$folder'].", true) << std::endl;
-    std::cout << std::endl;
-}
-
-static void runComplexCheck() {
-    PureParser parser;
-    parser.assignVariable("comment","Check his payment");
-    parser.enableAlias("target");
-    parser.assignVariable("date", "today");
-    parser.assignVariable("time", "11:30 AM");
-
-    std::cout << "-- Complex check --" << std::endl;
-    std::cout << parser.parse("$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time", true) << std::endl;
-    std::cout << std::endl;
-}
+        std::cout << std::endl;
+    };
+};
 
 int main() {
-    runPlainCheck();
-    runVariableCheck();
-    runVariableAndBlockvarCheck();
-    runVariableAndBlockplainCheck();
-    runBlockrichCheck();
-    runBlocknoneCheck();
-    runComplexCheck();
+    PureCheckItem {
+            .name = "Plain check",
+            .variables = {
+            },
+            .aliases = {
+            },
+            .formula = "Hello world",
+            .result = "Hello world"
+    };
+
+    PureCheckItem {
+            .name = "Variable check",
+            .variables = {
+                    {"name", "Stan"}
+            },
+            .aliases = {
+            },
+            .formula = "Hello, $name",
+            .result = "Hello, Stan"
+    };
+
+    PureCheckItem {
+            .name = "Variable and block-with-variable check",
+            .variables = {
+                    {"name", "Stan"},
+                    {"anotherName", "Paul"},
+            },
+            .aliases = {
+            },
+            .formula = "Please wait, $name: we're calling $[$anotherName ## another guy]",
+            .result = "Please wait, Stan: we're calling Paul"
+    };
+
+    PureCheckItem {
+            .name = "Variable and block-with-plain check",
+            .variables = {
+                    {"name", "Stan"}
+            },
+            .aliases = {
+            },
+            .formula = "Please wait, $name: we're calling $[$anotherName ## another guy]",
+            .result = "Please wait, Stan: we're calling another guy"
+    };
+
+    PureCheckItem {
+            .name = "Block-with-rich check",
+            .variables = {
+                    {"folder", "Documents"}
+            },
+            .aliases = {
+            },
+            .formula = "Congrats! You saved it $[in folder '$folder'].",
+            .result = "Congrats! You saved it in folder 'Documents'."
+    };
+
+    PureCheckItem {
+            .name = "Block-none check",
+            .variables = {
+            },
+            .aliases = {
+            },
+            .formula = "Congrats! You saved it $[in folder '$folder'].",
+            .result = "Congrats! You saved it."
+    };
+
+    PureCheckItem {
+            .name = "Complex check",
+            .variables = {
+                    {"comment", "Check his payment"},
+                    {"date", "today"},
+                    {"time", "11:30 AM"}
+            },
+            .aliases = {
+                    "target"
+            },
+            .formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time",
+            .result = "You changed reminder «Check his payment» for you on today at 11:30 AM"
+    };
+
     return 0;
 }
