@@ -9,7 +9,6 @@
 #ifndef PureParser_hpp
 #define PureParser_hpp
 
-#include "pure_parser.h"
 #include "PureElement.hpp"
 #include <string>
 #include <map>
@@ -30,29 +29,16 @@ extern const char * const kPureParserDefaultAliasToken; // ":"
  Parser configuration with tokens to use when parsing formulas
 */
 struct PureConfig {
-    std::string element_token;
-    std::string block_opener_token;
-    std::string block_closer_token;
-    std::string separator_token;
-    std::string alias_token;
-    
-    PureConfig()
-    : element_token(kPureParserDefaultElementToken)
-    , block_opener_token(kPureParserDefaultBlockOpenerToken)
-    , block_closer_token(kPureParserDefaultBlockCloserToken)
-    , separator_token(kPureParserDefaultSeparatorToken)
-    , alias_token(kPureParserDefaultAliasToken) {
-    }
-    
-    PureConfig(const pure_config_t &config)
-    : element_token(config.element_token)
-    , block_opener_token(config.block_opener_token)
-    , block_closer_token(config.block_closer_token)
-    , separator_token(config.separator_token)
-    , alias_token(config.alias_token) {
-    }
+    std::string element_token = kPureParserDefaultElementToken;
+    std::string block_opener_token = kPureParserDefaultBlockOpenerToken;
+    std::string block_closer_token = kPureParserDefaultBlockCloserToken;
+    std::string separator_token = kPureParserDefaultSeparatorToken;
+    std::string alias_token = kPureParserDefaultAliasToken;
 };
 
+/*
+ The parser itself
+*/
 class PureParser {
 public:
     PureParser(PureConfig config = {});

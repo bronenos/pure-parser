@@ -1,4 +1,11 @@
 build_cpp:
-	g++ -std=c++17 -c cpp_src/PureParser.cpp -o PureParser.o
-	ar rvs PureParser.a PureParser.o
-	rm PureParser.o
+	mkdir -p bin
+	g++ -std=c++17 -c cpp_src/PureParser.cpp -o bin/PureParser.o
+	ar rvs bin/PureParser.a bin/PureParser.o
+	rm bin/PureParser.o
+
+build_c:
+	mkdir -p bin
+	g++ -std=c++17 -c c_wrapper/pure_parser.cpp -o bin/pure_parser.o
+	ar rvs bin/pure_parser.a bin/pure_parser.o
+	rm bin/pure_parser.o

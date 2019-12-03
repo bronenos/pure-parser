@@ -10,7 +10,7 @@ extern "C" {
 #include "pure_parser.h"
 }
 
-#include "PureParser.hpp"
+#include "../cpp_src/PureParser.hpp"
 #include <regex>
 #include <iostream>
 #include <optional>
@@ -26,7 +26,15 @@ void pure_config_set_default(pure_config_t *config) {
 }
 
 void pure_parser_init(pure_parser_t *parser, const pure_config_t *config) {
-    parser->impl = new PureParser(PureConfig(*config));
+    PureConfig impl_config {
+        .element_token = config->element_token,
+        .block_opener_token = config->block_opener_token,
+        .block_closer_token = config->block_closer_token,
+        .separator_token = config->separator_token,
+        .alias_token = config->alias_token
+    };
+
+    parser->impl = new PureParser(impl_config);
 }
 
 void pure_parser_reset(pure_parser_t *parser) {
