@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name                  = 'PureParserSwift'
   s.version               = '1.0'
-  s.summary               = 'PurePraser is a localization tool (wrapper over PureParser).'
+  s.summary               = 'PurePraserSwift is a localization tool (wrapper over PureParser).'
   s.description           = <<-DESC
 PureParser is a tool that was designed to simplify the process of adopting the localizable strings if many conditions could cause those strings to look in different ways.
                        DESC
@@ -11,7 +11,7 @@ PureParser is a tool that was designed to simplify the process of adopting the l
   s.license               = { :type => 'MIT', :file => 'LICENSE' }
 
   s.dependency            'PureParser'
-  s.source                = { :git => 'https://github.com/bronenos/PureParser.git', :branch => 'master' } #, :tag => s.version.to_s }
+  s.source                = { :git => 'https://github.com/bronenos/pure-parser.git', :branch => 'master' } #, :tag => s.version.to_s }
   s.source_files          = 'swift_wrapper/*.swift'
 
   s.ios.deployment_target = '10.0'
