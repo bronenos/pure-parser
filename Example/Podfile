@@ -1,0 +1,6 @@
+use_frameworks!
+target 'PureParser_Tests' do
+  pod 'PureParser', :path => '../'
+  
+  
+end

@@ -1,28 +1,93 @@
-## What is PureParser
+-
+# What is PureParser
+-
+
+[![CI Status](https://img.shields.io/travis/bronenos/PureParser.svg?style=flat)](https://travis-ci.org/bronenos/PureParser)
+[![Version](https://img.shields.io/cocoapods/v/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
+[![License](https://img.shields.io/cocoapods/l/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
+[![Platform](https://img.shields.io/cocoapods/p/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
 
 PureParser is a tool that was designed to simplify the process of adopting the localizable strings if many conditions could cause those strings to look in different ways.
 
 PureParser allows putting the basic logic into strings themselves to control the output, and still keep it human-readable.
 
+-
+# Install and use
+-
 
-## PureParser basic control
+### C++
+
+```
+const std::string formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+PureParser parser;
+
+parser.enableAlias("one");
+parser.enableAlias("expiring");
+parser.assignVariable("date", "11/11/19");
+parser.perform(formula, true, true);
+```
+
+### C
+
+```
+const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+pure_config_t config;
+pure_parser_t parser;
+
+pure_config_set_default(&config)
+pure_parser_init(&parser, &config)
+
+pure_parser_enable_alias(&parser, "one")
+pure_parser_enable_alias(&parser, "expiring")
+pure_parser_assign_var(&parser, "date", "11/11/19")
+
+char *result_buff = NULL;
+size_t result_len = 0;
+pure_parser_perform(&parser, formula, true, true, &result_buff, &result_len);
+```
+
+### Swift
+
+###### Install by CocoaPods
+
+```
+pod 'PureParser'
+```
+
+###### Usage
+
+```
+import PureParser
+
+let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+let parser = PureParser()
+
+parser.activate(alias: "one", true)
+parser.activate(alias: "expiring", true)
+parser.assign(variable: "date", value: "11/11/19")
+parser.perform(formula, collapseSpaces: true, resetOnFinish: true)
+```
+
+-
+# How it works
+-
 
 There are five main terms: **frame**, **variable**, **block**, **alias**, and **formula**.
 Let's take a look a bit closer.
 
-#### Frame
+## Frame
 
 Frame is a portion of text to be parsed that can contain any logical elements, if needed.
 
 ```
 const char *formula = "Hello world";
-
 PureParser parser;
+
 parser.perform(formula, true, true);
 // "Hello world"
 ```
 
-#### Variable
+## Variable
 
 Variable is the named logical element that you could assigned to a textual value, or don't set at all.
 
@@ -30,14 +95,14 @@ By default, variable starts with dollar sign like `$variableName`.
 
 ```
 const char *formula = "You saved the photo into folder '$folder'.";
-
 PureParser parser;
+
 parser.assignVariable("folder", "Family");
 parser.perform(formula, true, true);
 // "You saved the photo into folder 'Family'."
 ```
 
-#### Block
+## Block
 
 Block is a logical element that contain one or more **frames** separated by special token. The purpose of **block** is to parse the sequence of its **frames** and get the first **frame** that was parsed successfully.
 
@@ -47,8 +112,8 @@ By default, block starts with dollar sign, and surrounds his frames between sepa
 
 ```
 const char *formula = "You saved the photo into $[folder '$folder' ## default folder].";
-
 PureParser parser;
+
 parser.perform(formula, true, true);
 // "You saved the photo into default folder."
 
@@ -59,8 +124,8 @@ parser.perform(formula, true, true);
 
 ```
 const char *formula = "You saved the photo $[into folder '$folder'].";
-
 PureParser parser;
+
 parser.perform(formula, true, true);
 // "You saved the photo."
 
@@ -69,7 +134,7 @@ parser.perform(formula, true, true);
 // "You saved the photo into folder 'Family'."
 ```
 
-#### Alias
+## Alias
 
 Alias is a virtual name for any frame. If you assign alias to the frame, it'll become inactive by default. It means, the parsing process will not use that frame as legal result when executing the block.
 
@@ -79,8 +144,8 @@ By default, **alias** is surrounded by colons and is placed as first element in 
 
 ```
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
-
 PureParser parser;
+
 parser.perform(formula, true, true);
 // "" // no alias activated, no variables set
 
@@ -97,53 +162,14 @@ parser.perform(formula, true, true);
 // "You have 12 coupons"
 ```
 
-#### Formula
+## Formula
 
 Finally, **formula** is just a root frame that you pass into the parser.
 
+-
+# Author and License
+-
 
-## Usages
+JivoSite LLC, [info@jivosite.com](info@jivosite.com), 2019.
 
-#### C++
-
-```
-const std::string formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
-
-PureParser parser;
-parser.enableAlias("one");
-parser.enableAlias("expiring");
-parser.assignVariable("date", "11/11/19");
-parser.perform(formula, true, true);
-```
-
-#### C
-
-```
-const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
-
-pure_config_t config;
-pure_config_set_default(&config)
-
-pure_parser_t parser;
-pure_parser_init(&parser, &config)
-
-pure_parser_enable_alias(&parser, "one")
-pure_parser_enable_alias(&parser, "expiring")
-pure_parser_assign_var(&parser, "date", "11/11/19")
-
-char *result_buff = NULL;
-size_t result_len = 0;
-pure_parser_perform(&parser, formula, true, true, &result_buff, &result_len);
-```
-
-#### Swift
-
-```
-let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
-
-let parser = PureParser()
-parser.activate(alias: "one", true)
-parser.activate(alias: "expiring", true)
-parser.assign(variable: "date", value: "11/11/19")
-parser.perform(formula, collapseSpaces: true, resetOnFinish: true)
-```
+PureParser is available under the MIT license. See the LICENSE file for more info.

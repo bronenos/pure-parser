@@ -1,0 +1,6 @@
+framework module PureParser {
+  umbrella header "PureParser-umbrella.h"
+
+  export *
+  module * { export * }
+}

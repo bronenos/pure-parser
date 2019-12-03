@@ -1,0 +1,16 @@
+PODS:
+  - PureParser (1.0)
+
+DEPENDENCIES:
+  - PureParser (from `../`)
+
+EXTERNAL SOURCES:
+  PureParser:
+    :path: "../"
+
+SPEC CHECKSUMS:
+  PureParser: 531ddb897b665842c2b743faf127012774d720f2
+
+PODFILE CHECKSUM: e17822ebc04701fd7501530140efce4ababa2781
+
+COCOAPODS: 1.8.4

@@ -2,7 +2,7 @@
 // Created by Stan Potemkin on 30.11.2019.
 //
 
-#include "PureParser.h"
+#include "PureParser.hpp"
 #include <string>
 #include <map>
 #include <set>
@@ -29,7 +29,7 @@ struct PureCheckItem {
             std::cout << "Alias[" << alias << "]" << std::endl;
         }
 
-        const std::string parsed = parser.parse(formula, true);
+        const std::string parsed = parser.perform(formula, true, true);
         std::cout << "Parsed: " << parsed << std::endl;
 
         if (parsed == result) {
