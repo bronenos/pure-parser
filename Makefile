@@ -9,3 +9,4 @@ build_c:
 	g++ -std=c++17 -c c_wrapper/pure_parser.cpp -o bin/pure_parser.o
 	ar rvs bin/pure_parser.a bin/pure_parser.o
 	rm bin/pure_parser.o
+
