@@ -14,11 +14,29 @@
   <component name="ChangeListManager">
     <list default="true" id="77e98ffd-bbb4-46e2-bc05-4e915294ffaa" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PureParser.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/PureParser.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/CXX.includecache" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/CXX.includecache" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/DependInfo.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/DependInfo.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/build.make" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/build.make" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/cmake_clean.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/cmake_clean.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/depend.internal" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/depend.internal" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/depend.make" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/depend.make" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/link.txt" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/link.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser-check.dir/main.cpp.o" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/CXX.includecache" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/CXX.includecache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/main.cpp.o" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/main.cpp.o" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/DependInfo.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/DependInfo.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/build.make" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/build.make" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/cmake_clean.cmake" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/cmake_clean.cmake" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/depend.internal" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/depend.internal" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/depend.make" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/depend.make" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/link.txt" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/link.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/CMakeFiles/PureParser.dir/main.cpp.o" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/Makefile" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/Makefile" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/PureParser-check" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/PureParser-check" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmake-build-debug/PureParser.cbp" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/PureParser.cbp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/cmake-build-debug/libPureParser.a" beforeDir="false" afterPath="$PROJECT_DIR$/cmake-build-debug/libPureParser.a" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/main.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/AutoCheck.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -88,45 +106,45 @@
       <screen x="0" y="23" width="1440" height="877" />
     </state>
     <state x="184" y="123" key="#com.intellij.execution.impl.EditConfigurationsDialog/0.23.1440.877@0.23.1440.877" timestamp="1575094317275" />
-    <state width="1398" height="277" key="GridCell.Tab.0.bottom" timestamp="1575206575023">
+    <state width="1398" height="164" key="GridCell.Tab.0.bottom" timestamp="1575207398584">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.0.bottom/0.23.1440.877@0.23.1440.877" timestamp="1575206575023" />
+    <state width="1398" height="164" key="GridCell.Tab.0.bottom/0.23.1440.877@0.23.1440.877" timestamp="1575207398584" />
     <state width="746" height="860" key="GridCell.Tab.0.bottom/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522960" />
-    <state width="1398" height="277" key="GridCell.Tab.0.center" timestamp="1575206575022">
+    <state width="1398" height="164" key="GridCell.Tab.0.center" timestamp="1575207398583">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.0.center/0.23.1440.877@0.23.1440.877" timestamp="1575206575022" />
+    <state width="1398" height="164" key="GridCell.Tab.0.center/0.23.1440.877@0.23.1440.877" timestamp="1575207398583" />
     <state width="746" height="860" key="GridCell.Tab.0.center/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522957" />
-    <state width="1398" height="277" key="GridCell.Tab.0.left" timestamp="1575206575022">
+    <state width="1398" height="164" key="GridCell.Tab.0.left" timestamp="1575207398583">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.0.left/0.23.1440.877@0.23.1440.877" timestamp="1575206575022" />
+    <state width="1398" height="164" key="GridCell.Tab.0.left/0.23.1440.877@0.23.1440.877" timestamp="1575207398583" />
     <state width="746" height="860" key="GridCell.Tab.0.left/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522957" />
-    <state width="1398" height="277" key="GridCell.Tab.0.right" timestamp="1575206575023">
+    <state width="1398" height="164" key="GridCell.Tab.0.right" timestamp="1575207398584">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.0.right/0.23.1440.877@0.23.1440.877" timestamp="1575206575023" />
+    <state width="1398" height="164" key="GridCell.Tab.0.right/0.23.1440.877@0.23.1440.877" timestamp="1575207398584" />
     <state width="746" height="860" key="GridCell.Tab.0.right/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522959" />
-    <state width="1398" height="277" key="GridCell.Tab.1.bottom" timestamp="1575206574919">
+    <state width="1398" height="164" key="GridCell.Tab.1.bottom" timestamp="1575207398472">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.1.bottom/0.23.1440.877@0.23.1440.877" timestamp="1575206574919" />
+    <state width="1398" height="164" key="GridCell.Tab.1.bottom/0.23.1440.877@0.23.1440.877" timestamp="1575207398472" />
     <state width="746" height="860" key="GridCell.Tab.1.bottom/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522911" />
-    <state width="1398" height="277" key="GridCell.Tab.1.center" timestamp="1575206574919">
+    <state width="1398" height="164" key="GridCell.Tab.1.center" timestamp="1575207398472">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.1.center/0.23.1440.877@0.23.1440.877" timestamp="1575206574919" />
+    <state width="1398" height="164" key="GridCell.Tab.1.center/0.23.1440.877@0.23.1440.877" timestamp="1575207398472" />
     <state width="746" height="860" key="GridCell.Tab.1.center/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522911" />
-    <state width="1398" height="277" key="GridCell.Tab.1.left" timestamp="1575206574918">
+    <state width="1398" height="164" key="GridCell.Tab.1.left" timestamp="1575207398471">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.1.left/0.23.1440.877@0.23.1440.877" timestamp="1575206574918" />
+    <state width="1398" height="164" key="GridCell.Tab.1.left/0.23.1440.877@0.23.1440.877" timestamp="1575207398471" />
     <state width="746" height="860" key="GridCell.Tab.1.left/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522911" />
-    <state width="1398" height="277" key="GridCell.Tab.1.right" timestamp="1575206574919">
+    <state width="1398" height="164" key="GridCell.Tab.1.right" timestamp="1575207398472">
       <screen x="0" y="23" width="1440" height="877" />
     </state>
-    <state width="1398" height="277" key="GridCell.Tab.1.right/0.23.1440.877@0.23.1440.877" timestamp="1575206574919" />
+    <state width="1398" height="164" key="GridCell.Tab.1.right/0.23.1440.877@0.23.1440.877" timestamp="1575207398472" />
     <state width="746" height="860" key="GridCell.Tab.1.right/0.23.2560.1417@0.23.2560.1417" timestamp="1575138522911" />
     <state x="393" y="147" key="SettingsEditor" timestamp="1575128941110">
       <screen x="0" y="23" width="2560" height="1417" />
