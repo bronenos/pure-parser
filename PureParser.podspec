@@ -20,11 +20,13 @@ PureParser is a tool that was designed to simplify the process of adopting the l
 
   s.source                = { :git => 'https://github.com/bronenos/PureParser.git', :branch => 'master' } #, :tag => s.version.to_s }
   s.source_files          = 'cpp_src/*.{hpp,cpp}', 'c_wrapper/*.{hpp,h,c}'
-  s.public_header_files   = 'cpp_src/*.hpp', 'c_wrapper/pure_parser.h'
+  s.public_header_files   = 'c_wrapper/pure_parser.h'
+  s.private_header_files  = 'cpp_src/*.hpp'
 
   s.library               = 'c++'
   s.pod_target_xcconfig   = {
-  	'CLANG_CXX_LANGUAGE_STANDARD' => 'c++17'
+  	'CLANG_CXX_LANGUAGE_STANDARD' => 'c++17',
+        'GCC_WARN_INHIBIT_ALL_WARNINGS' => 'YES'
   }
 
   s.ios.deployment_target = '10.0'
