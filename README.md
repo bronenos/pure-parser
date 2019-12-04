@@ -48,7 +48,17 @@ pure_parser_perform(&parser, formula, true, true, &result_buff, &result_len);
 
 ### API for Swift
 
-<https://github.com/bronenos/pure-parser-cocoa.git>
+```
+import PureParser
+
+let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+let parser = PureParser()
+
+parser.activate(alias: "one", true)
+parser.activate(alias: "expiring", true)
+parser.assign(variable: "date", value: "11/11/19")
+parser.perform(formula, collapseSpaces: true, resetOnFinish: true)
+```
 
 ## How it works
 
