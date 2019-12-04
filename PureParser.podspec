@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name                  = 'PureParser'
-  s.version               = '1.0.0'
-  s.summary               = 'PurePraser is a localization tool for C/C++.'
+  s.version               = '1.1.0'
+  s.summary               = 'PurePraser is a condition-based localization tool for C/C++/Swift.'
   s.description           = <<-DESC
 PureParser is a tool that was designed to simplify the process of adopting the localizable strings if many conditions could cause those strings to look in different ways.
                        DESC
@@ -11,7 +11,7 @@ PureParser is a tool that was designed to simplify the process of adopting the l
   s.license               = { :type => 'MIT', :file => 'LICENSE' }
 
   s.source                = { :git => 'https://github.com/bronenos/pure-parser.git', :branch => 'master' } #, :tag => s.version.to_s }
-  s.source_files          = 'cpp_src/*.{hpp,cpp}', 'c_wrapper/*.{hpp,h,cpp,c}'
+  s.source_files          = 'cpp_src/*.{hpp,cpp}', 'c_wrapper/*.{hpp,h,cpp,c}', 'swift_wrapper/*.swift'
   s.public_header_files   = 'c_wrapper/pure_parser.h'
   s.private_header_files  = 'cpp_src/*.hpp'
 
