@@ -9,6 +9,8 @@
 #ifndef pure_parser_h
 #define pure_parser_h
 
+#include <stdbool.h>
+
 /*
  Parser configuration with tokens to use when parsing formulas
 */
@@ -57,6 +59,12 @@ void pure_parser_discard_var(pure_parser_t *parser, const char *name);
 */
 void pure_parser_enable_alias(pure_parser_t *parser, const char *name);
 void pure_parser_discard_alias(pure_parser_t *parser, const char *name);
+
+/*
+ Performing:
+ - calculates the formula with assigned variables and enabled aliases into the output
+*/
+void pure_parser_perform(pure_parser_t *parser, const char *formula, bool collapse_spaces, bool reset_on_finish, char **output, unsigned long *output_len);
 
 /*
  Performing:

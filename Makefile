@@ -10,3 +10,8 @@ build_c:
 	ar rvs bin/pure_parser.a bin/pure_parser.o
 	rm bin/pure_parser.o
 
+test_cpp:
+	mkdir -p bin
+	g++ -std=c++17 cpp_src/PureParser.cpp cpp_src/PureParserTests.cpp -o bin/PureParserTests.o
+	bin/PureParserTests.o
+	rm bin/PureParsetTests.o
