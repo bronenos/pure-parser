@@ -65,7 +65,10 @@ void pure_parser_perform(pure_parser_t *parser, const char *formula, bool collap
     const std::string result = get_impl(parser)->perform(formula, collapse_spaces, reset_on_finish);
     const size_t result_len = result.size();
     
-    *output_len = result_len;
+    if (output_len) {
+        *output_len = result_len;
+    }
+    
     if (result_len > 0) {
         *output = (char *) malloc(result_len);
         memcpy(*output, result.data(), result_len);

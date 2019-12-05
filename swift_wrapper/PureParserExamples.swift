@@ -1,6 +1,6 @@
 import XCTest
 
-final class PureParserTests: XCTestCase {
+final class PureParserExamples: XCTestCase {
     static var allTests = [
         ("test_Plain", test_Plain),
         ("test_Variable", test_Variable),

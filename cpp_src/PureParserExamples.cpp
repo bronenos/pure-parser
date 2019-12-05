@@ -9,20 +9,22 @@
 #include <vector>
 #include <iostream>
 
-typedef std::string test_formula_t;
-typedef std::string test_output_t;
-typedef std::string test_reference_t;
-typedef std::pair<test_formula_t, std::optional<std::pair<test_output_t, test_reference_t>>> test_result_t;
+#pragma mark - Local Types
+
+typedef struct {
+    std::string formula;
+    std::string output;
+    std::string reference;
+} test_result_t;
+
 typedef test_result_t(*test_func_t)(void);
 
-static inline test_result_t result(test_formula_t formula, test_output_t output, test_reference_t reference) {
-    if (output == reference) {
-        return std::make_pair(formula, std::nullopt);
-    }
-    else {
-        return std::make_pair(formula, std::make_pair(output, reference));
-    }
-}
+typedef struct {
+    std::string caption;
+    test_func_t executor;
+} test_meta_t;
+
+#pragma mark - Test Cases
 
 static test_result_t test_Plain() {
     PureParser parser;
@@ -30,7 +32,12 @@ static test_result_t test_Plain() {
 
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "Hello world";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
 
 static test_result_t test_Variable() {
@@ -41,7 +48,12 @@ static test_result_t test_Variable() {
 
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "Hello, Stan";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
 
 static test_result_t test_VariableAndBlockWithVariable() {
@@ -53,7 +65,12 @@ static test_result_t test_VariableAndBlockWithVariable() {
     
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "Please wait, Stan: we're calling Paul";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
 
 static test_result_t test_VariableAndBlockWithPlain() {
@@ -64,7 +81,12 @@ static test_result_t test_VariableAndBlockWithPlain() {
     
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "Please wait, Stan: we're calling another guy";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
 
 static test_result_t test_BlockWithRich() {
@@ -75,7 +97,12 @@ static test_result_t test_BlockWithRich() {
     
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "Congrats! You saved it in folder 'Documents'.";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
 
 static test_result_t test_InactiveBlock() {
@@ -84,7 +111,12 @@ static test_result_t test_InactiveBlock() {
     
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "Congrats! You saved it.";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
     
 static test_result_t test_Complex() {
@@ -98,12 +130,23 @@ static test_result_t test_Complex() {
 
     const std::string output = parser.perform(formula, true, true);
     const std::string reference = "You changed reminder «Check his payment» for you on today at 11:30 AM";
-    return result(formula, output, reference);
+    
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
 }
 
-int main() {
-    #define declare_test_case(func) std::make_pair((#func),(func))
-    const std::vector<std::pair<std::string, test_func_t>> all_tests {
+#pragma mark - Execute all Test Cases
+
+#ifndef main_cpp
+#define main_cpp main
+#endif
+
+int main_cpp() {
+    #define declare_test_case(func) test_meta_t{.caption=#func,.executor=func}
+    const std::vector<test_meta_t> all_tests {
         declare_test_case(test_Plain),
         declare_test_case(test_Variable),
         declare_test_case(test_VariableAndBlockWithVariable),
@@ -115,18 +158,18 @@ int main() {
     #undef declare_test_case
 
     for (auto &test : all_tests) {
-        const test_result_t result = test.second();
-        std::cout << "Testing '" << test.first <<  "'" << std::endl;
-        std::cout << "> Formula: " << result.first << std::endl;
+        const test_result_t result = test.executor();
+        std::cout << "Testing '" << test.caption <<  "'" << std::endl;
+        std::cout << "> Formula: " << result.formula << std::endl;
 
-        if (result.second.has_value()) {
-            std::cout << "> Output: " << result.second->first << std::endl;
-            std::cout << "> Reference: " << result.second->second << std::endl;
-            std::cout << "[Failed]" << std::endl;
-            return 1;
+        if (result.output == result.reference) {
+            std::cout << "[OK]" << std::endl;
         }
         else {
-            std::cout << "[OK]" << std::endl;
+            std::cout << "> Output: " << result.output << std::endl;
+            std::cout << "> Reference: " << result.reference << std::endl;
+            std::cout << "[Failed]" << std::endl;
+            return 1;
         }
         
         std::cout << std::endl;
