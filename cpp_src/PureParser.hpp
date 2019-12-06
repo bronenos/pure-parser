@@ -15,6 +15,7 @@
 #include <set>
 #include <utility>
 #include <optional>
+#include <list>
 
 /*
  Default tokens
@@ -72,7 +73,7 @@ public:
     std::string perform(std::string formula, bool collapse_spaces, bool reset_on_finish);
 
 private:
-    PureElement parseFrame(std::string source) const;
+    std::vector<PureElement> parseFrame(std::string source) const;
     PureElement parseElement(std::string source) const;
     PureElement parseBlockElement(std::string source) const;
     PureElement parseVariableElement(std::string source) const;

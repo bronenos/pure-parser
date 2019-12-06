@@ -10,6 +10,7 @@
 #include <regex>
 #include <iostream>
 #include <optional>
+#include <list>
 
 const char * const kPureParserDefaultElementToken = "$";
 const char * const kPureParserDefaultBlockOpenerToken = "[";
@@ -84,7 +85,7 @@ PureElement PureParser::parseFrame(std::string source) const {
     size_t since_index = 0;
     size_t till_index = source.length();
 
-    std::string output;
+    std::vector<PureElement> parsed_elements;
     bool skip_frame = false;
 
     // detect if this frame has alias
@@ -104,9 +105,9 @@ PureElement PureParser::parseFrame(std::string source) const {
         const std::regex payload_expr("^\\s*\\S+");
         std::smatch payload_match;
         
-        const std::string payload = source;
-        if (!std::regex_search(payload.begin() + since_index, payload.begin() + till_index, payload_match, payload_expr)) {
-            return PureElement(PureElementTypeFrame, source.length(), source);
+        if (!std::regex_search(source.begin() + since_index, source.begin() + till_index, payload_match, payload_expr)) {
+            parsed_elements.emplace_back(PureElementTypeSlice, source);
+            return PureElement(PureElementTypeFrame, parsed_elements);
         }
     }
 
@@ -117,6 +118,7 @@ PureElement PureParser::parseFrame(std::string source) const {
         if (element_index != std::string::npos && element_index < separator_index) {
             // if the next item is element, append the leading slice with plain content into output
             const auto prefix = substringInRange(source, since_index, element_index);
+            parsed_elements.emplace_back(PureElementTypeSlice, source.length(), source);
             output += prefix;
 
             // then, recognize the found element
@@ -167,11 +169,11 @@ PureElement PureParser::parseElement(std::string source) const {
     const size_t token_len = token.length();
 
     if (source.length() < token_len + 1) {
-        return PureElement(PureElementTypeUnknown, 0, std::nullopt);
+        return PureElement(PureElementTypeSlice, 0, std::string());
     }
 
     if (source.find(token) != 0) {
-        return PureElement(PureElementTypeUnknown, token_len, std::nullopt);
+        return PureElement(PureElementTypeSlice, token_len, std::string());
     }
 
     const auto payload = source.substr(1);
@@ -186,7 +188,7 @@ PureElement PureParser::parseElement(std::string source) const {
         return variable_element.withLengthEnlargedBy(token_len);
     }
 
-    return PureElement(PureElementTypeUnknown, token_len, std::nullopt);
+    return PureElement(PureElementTypeSlice, token_len, std::string());
 }
 
 PureElement PureParser::parseBlockElement(std::string source) const {
