@@ -14,11 +14,12 @@ public protocol IPureParser: class {
     func perform(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String
 }
 
-public final class PureParser: IPureParser {
+@objc(PureParser) public final class PureParser: NSObject, IPureParser {
     private var config = pure_config_t()
     private var parser = pure_parser_t()
     
-    public init() {
+    public override init() {
+        super.init()
         pure_config_set_default(&config)
         pure_parser_init(&parser, &config)
     }
@@ -27,7 +28,7 @@ public final class PureParser: IPureParser {
         pure_parser_destroy(&parser)
     }
     
-    public func assign(variable name: String, value: String?) {
+    @objc(assignVariable:value:) public func assign(variable name: String, value: String?) {
         if let value = value {
             pure_parser_assign_var(&parser, name, value)
         }
@@ -36,7 +37,7 @@ public final class PureParser: IPureParser {
         }
     }
     
-    public func activate(alias: String, _ rule: Bool) {
+    @objc(activateAlias:rule:) public func activate(alias: String, _ rule: Bool) {
         if rule {
             pure_parser_enable_alias(&parser, alias)
         }
@@ -45,7 +46,7 @@ public final class PureParser: IPureParser {
         }
     }
     
-    public func perform(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String {
+    @objc(perform:collapseSpaces:resetOnFinish:) public func perform(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String {
         var result: UnsafeMutablePointer<Int8>?
         var result_len = UInt(0)
         pure_parser_perform(&parser, formula, collapseSpaces, resetOnFinish, &result, &result_len)
