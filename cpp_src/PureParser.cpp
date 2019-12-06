@@ -58,7 +58,7 @@ std::string PureParser::perform(std::string formula, bool collapse_spaces, bool 
         const std::regex collapse_expr("\\s+(?:(\\s|[.?!;:,])|$)");
         std::smatch collapse_match;
 
-        std::string collapsed = frame.replacement.value_or(std::string());
+        std::string collapsed = *frame.replacement;
         while (true) {
             const std::string result = std::regex_replace(collapsed, collapse_expr, "$1");
 
@@ -74,7 +74,7 @@ std::string PureParser::perform(std::string formula, bool collapse_spaces, bool 
         return trim(collapsed);
     }
     else {
-        return frame.replacement.value_or(std::string());
+        return *frame.replacement;
     }
 }
 
@@ -126,7 +126,7 @@ PureElement PureParser::parseFrame(std::string source) const {
             if (element.replacement.has_value()) {
                 // if element has any content,
                 // then append it into output
-                output += element.replacement.value_or(std::string());
+                output += *element.replacement;
             }
             else if (element.type == PureElementTypeVariable) {
                 // if element is variable that hasn't any content,
