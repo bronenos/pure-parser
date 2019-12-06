@@ -77,7 +77,6 @@ private:
     PureElement parseBlockElement(std::string source) const;
     PureElement parseVariableElement(std::string source) const;
 
-    std::string substringInRange(std::string string, size_t since_index, size_t till_index) const;
     size_t findSeparator(std::string string) const;
     std::string trim(std::string string) const;
 

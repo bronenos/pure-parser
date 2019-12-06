@@ -117,39 +117,28 @@ PureElement PureParser::parseFrame(std::string source) const {
 
         if (element_index != std::string::npos && element_index < separator_index) {
             // if the next item is element, append the leading slice with plain content into output
-            const auto prefix = substringInRange(source, since_index, element_index);
-            parsed_elements.emplace_back(PureElementTypeSlice, source.length(), source);
-            output += prefix;
+            const auto prefix = source.substr(since_index, element_index - since_index);
+            parsed_elements.emplace_back(PureElementTypeSlice, source);
 
             // then, recognize the found element
-            const std::string slice = substringInRange(source, element_index, till_index);
+            const std::string slice = source.substr(element_index, till_index - element_index);
             const auto element = parseElement(slice);
-
-            if (element.replacement.has_value()) {
-                // if element has any content,
-                // then append it into output
-                output += *element.replacement;
-            }
-            else if (element.type == PureElementTypeVariable) {
-                // if element is variable that hasn't any content,
-                // then the current frame should be skipped as invalid
-                skip_frame = true;
-            }
+            parsed_elements.push_back(element);
 
             since_index = element_index + element.length;
+            continue;
         }
         else if (separator_index != std::string::npos) {
             // if the next item is separator, just append the slice up to separator into output
-            const auto prefix = substringInRange(source, since_index, separator_index);
-            output += prefix;
+            const auto suffix = source.substr(since_index, separator_index - since_index);
+            parsed_elements.emplace_back(PureElementTypeSlice, suffix);
 
             till_index = separator_index;
-
             break;
         }
         else {
             // if there are no ongoing items, just append the rest of source into output
-            const auto rest = substringInRange(source, since_index, till_index);
+            const auto rest = source.substr(since_index, till_index - since_index);
             output += rest;
 
             break;
@@ -283,10 +272,6 @@ PureElement PureParser::parseVariableElement(std::string source) const {
     else {
         return PureElement(PureElementTypeVariable, length, variable_pointer->second);
     }
-}
-
-std::string PureParser::substringInRange(std::string string, size_t since_index, size_t till_index) const {
-    return string.substr(since_index, till_index - since_index);
 }
 
 size_t PureParser::findSeparator(std::string string) const {
