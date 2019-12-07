@@ -14,13 +14,11 @@ PureScanner::PureScanner(std::string input) {
 	reset(input);
 }
 
-void PureScanner::reset(std::string input) {
-	this->last_slice = std::string();
+void PureScanner::reset(std::string input, std::string last_slice) {
+    this->input = input;
+	this->last_slice = last_slice;
 	this->following_slice = input;
-	this->input = input;
-
-	this->_last_iter = input.begin();
-	this->_current_iter = input.begin();
+	this->_current_iter = this->input.begin();
 }
 
 bool PureScanner::canContinue() const {
@@ -30,8 +28,9 @@ bool PureScanner::canContinue() const {
 bool PureScanner::findAndSlice(std::string needle) {
     const size_t offset = _current_iter - input.begin();
     if (input.find(needle, offset) == offset) {
-	    this->last_slice = input.substr(_last_iter - input.begin(), _current_iter - _last_iter);
-	    adjustBy(needle.length());
+        const std::string found_data = input.substr(0, offset);
+        const std::string following_data = input.substr(offset + needle.length());
+        reset(following_data, found_data);
 	    return true;
     }
     else {
@@ -43,20 +42,18 @@ bool PureScanner::findAndSlice(std::string needle) {
 bool PureScanner::extractWithin(std::string opener_token, std::string closer_token) {
 	const size_t base_index = _current_iter - input.begin();
 	size_t since_index = base_index;
-	size_t index = base_index;
 	size_t depth = 0;
 
-	while (index < input.length()) {
+	for (size_t index = since_index, len = input.length(); index < len; index++) {
 		if (input.find(closer_token, index) == index) {
 			if (depth == 0) {
 				this->last_slice = std::string();
 				return false;
 			}
 			else if (--depth == 0) {
-				this->last_slice = input.substr(since_index, index - since_index);
-				this->following_slice = input.substr(index + closer_token.length());
-				_last_iter = input.begin() + index;
-				_current_iter = _last_iter;
+			    const std::string found_data = input.substr(since_index, index - since_index);
+			    const std::string following_data = input.substr(index + closer_token.length());
+			    reset(following_data, found_data);
 				return true;
 			}
 		}
@@ -73,13 +70,34 @@ bool PureScanner::extractWithin(std::string opener_token, std::string closer_tok
 	return false;
 }
 
-void PureScanner::adjustBy(size_t offset) {
-    _last_iter = _current_iter + offset;
-    _current_iter = _last_iter;
-    this->following_slice = input.substr(_current_iter - input.begin());
+void PureScanner::lookBy(size_t offset) {
+    _current_iter += offset;
 }
 
-void PureScanner::insetBy(size_t leading, size_t trailing) {
-	const std::string payload = input.substr(leading, input.length() - leading - trailing);
-	reset(payload);
+void PureScanner::skipBy(size_t offset) {
+    const size_t index = _current_iter - this->input.begin() + offset;
+    const std::string found_data = this->input.substr(0, index);
+    const std::string following_data = this->input.substr(index);
+    reset(following_data, found_data);
+}
+
+std::string PureScanner::flush() {
+    return following_slice;
+//    std::string result;
+//
+//    switch (mode) {
+//        case PureScannerFlushModeLast:
+//            result = last_slice;
+//            last_slice = std::string();
+//            break;
+//
+//        case PureScannerFlushModeForward:
+//            const size_t index = _last_iter - input.begin();
+//            const size_t len = _current_iter - _last_iter;
+//            result = input.substr(index, len);
+//            _last_iter = _current_iter;
+//            break;
+//    }
+//
+//    return result;
 }

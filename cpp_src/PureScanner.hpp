@@ -12,19 +12,25 @@
 #include <string>
 #include <optional>
 
+enum PureScannerFlushMode {
+    PureScannerFlushModeLast,
+    PureScannerFlushModeForward
+};
+
 /*
  The scanner, internal tool
 */
 class PureScanner {
 public:
     PureScanner(std::string input);
-    void reset(std::string input);
+    void reset(std::string input, std::string last_slice = std::string());
 
     bool canContinue() const;
     bool findAndSlice(std::string needle);
     bool extractWithin(std::string opener_token, std::string closer_token);
-    void adjustBy(size_t offset);
-    void insetBy(size_t leading, size_t trailing);
+    void lookBy(size_t offset);
+    void skipBy(size_t offset);
+    std::string flush();
 
 public:
     std::string input;
@@ -32,7 +38,6 @@ public:
     std::string following_slice;
 
 private:
-    std::string::iterator _last_iter;
     std::string::iterator _current_iter;
 };
 
