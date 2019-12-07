@@ -29,11 +29,11 @@ extern const char * const kPureParserDefaultAliasToken; // ":"
  Parser configuration with tokens to use when parsing formulas
 */
 struct PureConfig {
-    std::string element_token = kPureParserDefaultElementToken;
-    std::string block_opener_token = kPureParserDefaultBlockOpenerToken;
-    std::string block_closer_token = kPureParserDefaultBlockCloserToken;
-    std::string separator_token = kPureParserDefaultSeparatorToken;
-    std::string alias_token = kPureParserDefaultAliasToken;
+    string element_token = kPureParserDefaultElementToken;
+    string block_opener_token = kPureParserDefaultBlockOpenerToken;
+    string block_closer_token = kPureParserDefaultBlockCloserToken;
+    string separator_token = kPureParserDefaultSeparatorToken;
+    string alias_token = kPureParserDefaultAliasToken;
 };
 
 /*
@@ -42,7 +42,7 @@ struct PureConfig {
 class PureParser {
 public:
     PureParser(PureConfig config = {});
-    
+
     /*
      Memory management:
      - reset all variables & aliases, any time between different usages
@@ -72,13 +72,11 @@ public:
     std::string perform(std::string formula, bool collapse_spaces, bool reset_on_finish);
 
 private:
-    PureElement parseFrame(std::string source) const;
-    PureElement parseElement(std::string source) const;
-    PureElement parseBlockElement(std::string source) const;
-    PureElement parseVariableElement(std::string source) const;
-
-    size_t findSeparator(std::string string) const;
-    std::string trim(std::string string) const;
+    PureElement parseFrame(std::string source, size_t *scanned_len);
+    std::optional<PureElement> parseElement(std::string source, size_t *scanned_len);
+    std::optional<PureElement> parseBlockElement(std::string source, size_t *scanned_len);
+    std::optional<PureElement> parseVariableElement(std::string source, size_t *scanned_len);
+    std::string trim(const std::string string);
 
 private:
     PureConfig _config;

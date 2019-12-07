@@ -18,6 +18,17 @@ const char * const kPureParserDefaultBlockCloserToken = "]";
 const char * const kPureParserDefaultSeparatorToken = "##";
 const char * const kPureParserDefaultAliasToken = ":";
 
+enum PureParserFrameScanning {
+    PureParserFrameScanningEntry,
+	PureParserFrameScanningAlias,
+	PureParserFrameScanningSlice
+};
+
+enum PureParserBlockScanning {
+	PureParserBlockScanningFrame,
+	PureParserBlockScanningSeparator
+};
+
 PureParser::PureParser(PureConfig config)
 : _config(config) {
 }
@@ -49,11 +60,11 @@ std::string PureParser::perform(std::string formula, bool collapse_spaces, bool 
     if (!frame.replacement.has_value()) {
         return std::string();
     }
-    
+
     if (reset_on_finish) {
         reset();
     }
-    
+
     if (collapse_spaces) {
         // remove any double spaces in the middle
         const std::regex collapse_expr("\\s+(?:(\\s|[.?!;:,])|$)");
@@ -79,13 +90,94 @@ std::string PureParser::perform(std::string formula, bool collapse_spaces, bool 
     }
 }
 
-PureElement PureParser::parseFrame(std::string source) const {
+PureElement PureParser::parseFrame(std::string source, size_t *scanned_len) {
+	PureParserFrameScanning scanning = PureParserFrameScanningEntry;
+	std::vector<PureElement> parsed_elements;
+	bool skip_frame = false;
+
+	const std::string::iterator begin = source.begin();
+	const std::string::iterator end = source.end();
+	std::string::iterator iter = begin;
+	std::string::iterator since_iter = begin;
+
+	const auto adjustIteratorBy = [](size_t offset) {
+		since_iter = iter + offset;
+		item = since_iter;
+	}
+
+	const auto scanningAttempt = [](std::string token, PureParserFrameScanning nextScanning) -> std::optional<std::string> {
+		const size_t offset = iter - begin;
+		if (source.find(needle, offset) != offset) {
+			return std::nullopt;
+		}
+
+		std::string slice = source.substr(since_iter - begin, iter - since_iter);
+		scanning = nextScanning;
+		adjustIteratorBy(token.length());
+
+		return slice;
+	};
+
+	std::optional<std::string> scanned;
+	while (iter < end) {
+		if (scanning == PureParserFrameScanningEntry) {
+			scanned = scanningAttempt(_config.alias_token, PureParserFrameScanningAlias);
+			if (scanned.has_value()) {
+				parsed_elements.emplace_back(PureElementTypeSlice, *scanned);
+			}
+		}
+		else if (scanning == PureParserFrameScanningAlias) {
+			scanned = scanningAttempt(_config.alias_token, PureParserFrameScanningAliasOpener);
+			if (scanned.has_value()) {
+				skip_frame = (_enabled_aliases.find(*scanned) == _enabled_aliases.end());
+			}
+		}
+		else if (scanning == PureParserFrameScanningSlice) {
+			scanned = scanningAttempt(_config.element_token, PureParserFrameScanningSlice);
+			if (scanned.has_value()) {
+				parsed_elements.emplace_back(PureElementTypeSlice, *scanned);
+
+				const std::string element_source = source.substr(iter - since_iter);
+				size_t element_scanned_len = 0;
+				const auto element = parseElement(element_source, &element_scanned_len);
+
+				if (element.has_value()) {
+					parsed_elements.push_back(element);
+					adjustIteratorBy(element_scanned_len);
+				}
+				else {
+					parsed_elements.emplace_back(PureElementTypeSlice, _config.element_token);
+				}
+			}
+
+			scanned = scanningAttempt(_config.separator_token, PureParserFrameScanningSlice);
+			if (scanned.has_value()) {
+				if (skip_frame) {
+					return PureElement(PureElementTypeFrame, std::list<PureElement>());
+				}
+				else {
+					return PureElement(PureElementTypeFrame, parsed_elements);
+				}
+			}
+		}
+		else if (scanning == PureParserFrameScanningElement) {
+			bool is_allowed = false
+				|| isalpha(*iter)
+				|| isdigit(*iter)
+				|| (*iter == '-' || *item == '_');
+
+			if (iter > since_iter && !is_allowed) {
+				const std::string variable_name = source.substr(since_it - begin, iter - since_it);
+				parsed_elements.emplace_back(PureElementTypeVariable, variable_name);
+			}
+		}
+	}
+
     // indices to first & last symbols within `source`
     // those describe a range where the parser does work at the moment
     size_t since_index = 0;
     size_t till_index = source.length();
 
-    std::vector<PureElement> parsed_elements;
     bool skip_frame = false;
 
     // detect if this frame has alias
@@ -96,7 +188,7 @@ PureElement PureParser::parseFrame(std::string source) const {
         const auto first_sub = alias_match.str(1);
         const auto alias = first_sub.substr(1, first_sub.length() - 2);
         skip_frame = (_enabled_aliases.find(alias) == _enabled_aliases.end());
-        
+
         since_index = alias_match.position() + alias_match.length();
     }
     else {
@@ -104,7 +196,7 @@ PureElement PureParser::parseFrame(std::string source) const {
         // or return its contents as is, othersise
         const std::regex payload_expr("^\\s*\\S+");
         std::smatch payload_match;
-        
+
         if (!std::regex_search(source.begin() + since_index, source.begin() + till_index, payload_match, payload_expr)) {
             parsed_elements.emplace_back(PureElementTypeSlice, source);
             return PureElement(PureElementTypeFrame, parsed_elements);
@@ -153,7 +245,7 @@ PureElement PureParser::parseFrame(std::string source) const {
     }
 }
 
-PureElement PureParser::parseElement(std::string source) const {
+std::optional<PureElement> PureParser::parseElement(std::string source, size_t *scanned_len) {
     const std::string token = _config.element_token;
     const size_t token_len = token.length();
 
@@ -180,7 +272,7 @@ PureElement PureParser::parseElement(std::string source) const {
     return PureElement(PureElementTypeSlice, token_len, std::string());
 }
 
-PureElement PureParser::parseBlockElement(std::string source) const {
+std::optional<PureElement> PureParser::parseBlockElement(std::string source, size_t *scanned_len) {
     const std::string opener_token = _config.block_opener_token;
     const size_t opener_token_len = opener_token.length();
 
@@ -214,7 +306,7 @@ PureElement PureParser::parseBlockElement(std::string source) const {
             while (content.length() > 0) {
                 const size_t separator_index = findSeparator(content);
                 std::string frame_src;
-                
+
                 if (separator_index == std::string::npos) {
                     // if payload contains just one frame, use the source entirely
                     frame_src = content;
@@ -224,7 +316,7 @@ PureElement PureParser::parseBlockElement(std::string source) const {
                     frame_src = content.substr(0, separator_index);
                     content = content.substr(separator_index + separator_token_len);
                 }
-                
+
                 const auto frame = parseFrame(frame_src);
                 if (frame.replacement.has_value()) {
                     return PureElement(PureElementTypeBlock, total_len, frame.replacement);
@@ -236,14 +328,25 @@ PureElement PureParser::parseBlockElement(std::string source) const {
                 }
             }
         }
-        
+
         last_char = *it;
     }
 
     return PureElement(PureElementTypeBlock, 0, std::nullopt);
 }
 
-PureElement PureParser::parseVariableElement(std::string source) const {
+std::optional<PureElement> PureParser::parseVariableElement(std::string source, size_t *scanned_len) {
+
+	bool is_allowed = false
+		|| isalpha(*iter)
+		|| isdigit(*iter)
+		|| (*iter == '-' || *item == '_');
+
+	if (iter > since_iter && !is_allowed) {
+		const std::string variable_name = source.substr(since_it - begin, iter - since_it);
+		parsed_elements.emplace_back(PureElementTypeVariable, variable_name);
+	}
+
     std::string name;
 
     const std::regex variable_expr("[^a-zA-Z0-9_]");
@@ -262,7 +365,7 @@ PureElement PureParser::parseVariableElement(std::string source) const {
         // otherwise, use the matched data as valid variable name
         name = variable_match.prefix();
     }
-    
+
     const size_t length = name.length();
     const auto variable_pointer = _assigned_variables.find(name);
 
@@ -274,30 +377,7 @@ PureElement PureParser::parseVariableElement(std::string source) const {
     }
 }
 
-size_t PureParser::findSeparator(std::string string) const {
-    size_t depth = 0;
-
-    for (auto it = string.begin(), end = string.end(); it < end; it++) {
-        if (*it == _config.block_opener_token.front()) {
-            depth++;
-        }
-        else if (*it == _config.block_closer_token.front()) {
-            depth--;
-        }
-        else if (depth == 0 && *it == _config.separator_token.front()) {
-            const size_t since = it - string.begin();
-            const size_t index = string.find(_config.separator_token, since);
-
-            if (index == since) {
-                return index;
-            }
-        }
-    }
-
-    return std::string::npos;
-}
-
-std::string PureParser::trim(std::string string) const {
+std::string PureParser::trim(std::string string) {
     auto front_ptr = std::find_if_not(string.begin(), string.end(), [](int c) { return std::isspace(c); });
     auto back_ptr = std::find_if_not(string.rbegin(), string.rend(), [](int c) { return std::isspace(c); }).base();
     return (back_ptr <= front_ptr ? std::string() : std::string(front_ptr, back_ptr));
