@@ -19,8 +19,8 @@ const char * const kPureParserDefaultBlockCloserToken = "]";
 const char * const kPureParserDefaultSeparatorToken = "##";
 const char * const kPureParserDefaultAliasToken = ":";
 
-PureParser::PureParser(PureConfig config)
-: _config(config) {
+PureParser::PureParser(PureConfig config) {
+    this->_config = config;
 }
 
 void PureParser::reset() {
@@ -128,9 +128,8 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
         return std::nullopt;
     }
     else {
-        const std::string flushed = scanner.flush();
-        parsed_elements.emplace_back(PureElementTypeSlice, flushed);
-        *scanned_len += flushed.length();
+        parsed_elements.emplace_back(PureElementTypeSlice, scanner.following_slice);
+        *scanned_len += scanner.following_slice.length();
 
         return PureElement(PureElementTypeFrame, parsed_elements);
     }

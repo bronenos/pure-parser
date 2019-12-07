@@ -80,24 +80,3 @@ void PureScanner::skipBy(size_t offset) {
     const std::string following_data = this->input.substr(index);
     reset(following_data, found_data);
 }
-
-std::string PureScanner::flush() {
-    return following_slice;
-//    std::string result;
-//
-//    switch (mode) {
-//        case PureScannerFlushModeLast:
-//            result = last_slice;
-//            last_slice = std::string();
-//            break;
-//
-//        case PureScannerFlushModeForward:
-//            const size_t index = _last_iter - input.begin();
-//            const size_t len = _current_iter - _last_iter;
-//            result = input.substr(index, len);
-//            _last_iter = _current_iter;
-//            break;
-//    }
-//
-//    return result;
-}

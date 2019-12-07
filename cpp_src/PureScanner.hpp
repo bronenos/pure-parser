@@ -30,7 +30,6 @@ public:
     bool extractWithin(std::string opener_token, std::string closer_token);
     void lookBy(size_t offset);
     void skipBy(size_t offset);
-    std::string flush();
 
 public:
     std::string input;
