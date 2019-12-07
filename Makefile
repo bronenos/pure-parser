@@ -1,8 +1,9 @@
 build_cpp:
 	mkdir -p bin
+	g++ -std=c++17 -c cpp_src/PureScanner.cpp -o bin/PureScanner.o
 	g++ -std=c++17 -c cpp_src/PureParser.cpp -o bin/PureParser.o
-	ar rvs bin/PureParser.a bin/PureParser.o
-	rm bin/PureParser.o
+	ar rvs bin/PureParser.a bin/PureScanner.o bin/PureParser.o
+	rm bin/PureScanner.o bin/PureParser.o
 
 build_c:
 	mkdir -p bin
@@ -12,6 +13,6 @@ build_c:
 
 test_cpp:
 	mkdir -p bin
-	g++ -std=c++17 cpp_src/PureParser.cpp cpp_src/PureParserTests.cpp -o bin/PureParserTests.o
-	bin/PureParserTests.o
-	rm bin/PureParsetTests.o
+	g++ -std=c++17 cpp_src/PureScanner.cpp cpp_src/PureParser.cpp cpp_src/PureParserExamples.cpp -o bin/PureParserExamples.o
+	bin/PureParserExamples.o
+	rm bin/PureParsetExamples.o

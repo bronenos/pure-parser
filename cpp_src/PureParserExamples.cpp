@@ -30,7 +30,7 @@ static test_result_t test_Plain() {
     PureParser parser;
     const std::string formula = "Hello world";
 
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Hello world";
     
     return test_result_t {
@@ -46,7 +46,7 @@ static test_result_t test_Variable() {
     
     parser.assignVariable("name", "Stan");
 
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Hello, Stan";
     
     return test_result_t {
@@ -63,7 +63,7 @@ static test_result_t test_VariableAndBlockWithVariable() {
     parser.assignVariable("name", "Stan");
     parser.assignVariable("anotherName", "Paul");
     
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Please wait, Stan: we're calling Paul";
     
     return test_result_t {
@@ -79,7 +79,7 @@ static test_result_t test_VariableAndBlockWithPlain() {
     
     parser.assignVariable("name", "Stan");
     
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Please wait, Stan: we're calling another guy";
     
     return test_result_t {
@@ -95,7 +95,7 @@ static test_result_t test_BlockWithRich() {
     
     parser.assignVariable("folder", "Documents");
     
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Congrats! You saved it in folder 'Documents'.";
     
     return test_result_t {
@@ -109,7 +109,7 @@ static test_result_t test_InactiveBlock() {
     PureParser parser;
     const std::string formula = "Congrats! You saved it $[in folder '$folder'].";
     
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Congrats! You saved it.";
     
     return test_result_t {
@@ -128,7 +128,7 @@ static test_result_t test_Complex() {
     parser.assignVariable("time", "11:30 AM");
     parser.enableAlias("target");
 
-    const std::string output = parser.perform(formula, true, true);
+    const std::string output = parser.execute(formula, true, true);
     const std::string reference = "You changed reminder «Check his payment» for you on today at 11:30 AM";
     
     return test_result_t {

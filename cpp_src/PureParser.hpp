@@ -29,11 +29,11 @@ extern const char * const kPureParserDefaultAliasToken; // ":"
  Parser configuration with tokens to use when parsing formulas
 */
 struct PureConfig {
-    string element_token = kPureParserDefaultElementToken;
-    string block_opener_token = kPureParserDefaultBlockOpenerToken;
-    string block_closer_token = kPureParserDefaultBlockCloserToken;
-    string separator_token = kPureParserDefaultSeparatorToken;
-    string alias_token = kPureParserDefaultAliasToken;
+    std::string element_token = kPureParserDefaultElementToken;
+    std::string block_opener_token = kPureParserDefaultBlockOpenerToken;
+    std::string block_closer_token = kPureParserDefaultBlockCloserToken;
+    std::string separator_token = kPureParserDefaultSeparatorToken;
+    std::string alias_token = kPureParserDefaultAliasToken;
 };
 
 /*
@@ -69,14 +69,20 @@ public:
      Performing:
      - calculates the formula with assigned variables and enabled aliases
     */
-    std::string perform(std::string formula, bool collapse_spaces, bool reset_on_finish);
+    std::string execute(std::string formula, bool collapse_spaces, bool reset_on_finish);
 
 private:
-    PureElement parseFrame(std::string source, size_t *scanned_len);
-    std::optional<PureElement> parseElement(std::string source, size_t *scanned_len);
-    std::optional<PureElement> parseBlockElement(std::string source, size_t *scanned_len);
-    std::optional<PureElement> parseVariableElement(std::string source, size_t *scanned_len);
-    std::string trim(const std::string string);
+    std::optional<PureElement> recognizeFrame(std::string source, size_t *scanned_len);
+    std::optional<PureElement> recognizeElement(std::string source, size_t *scanned_len);
+    std::optional<PureElement> recognizeBlockElement(std::string source, size_t *scanned_len);
+    std::optional<PureElement> recognizeVariableElement(std::string source, size_t *scanned_len);
+
+    std::optional<std::string> resolveFrame(const PureElement &frame);
+    std::optional<std::string> resolveElement(const PureElement &element);
+    std::optional<std::string> resolveBlockElement(const PureElement &block);
+    std::optional<std::string> resolveVariableElement(const PureElement &variable);
+
+    std::string removeExtraSpaces(std::string string);
 
 private:
     PureConfig _config;
