@@ -11,6 +11,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /*
  Parser configuration with tokens to use when parsing formulas
 */
@@ -70,6 +74,10 @@ void pure_parser_perform(pure_parser_t *parser, const char *formula, bool collap
  Performing:
  - calculates the formula with assigned variables and enabled aliases into the output
 */
-void pure_parser_perform(pure_parser_t *parser, const char *formula, bool collapse_spaces, bool reset_on_finish, char **output, unsigned long *output_len);
+void pure_parser_execute(pure_parser_t *parser, const char *formula, bool collapse_spaces, bool reset_on_finish, char **output, unsigned long *output_len);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* pure_parser_h */

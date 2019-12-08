@@ -12,7 +12,10 @@
 		D4905BE4239D1A4E00C0704D /* PureParserExamples.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4905BCE239D1A4E00C0704D /* PureParserExamples.cpp */; };
 		D4905BF0239D1B5300C0704D /* PureParser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4905BA0239D1A4E00C0704D /* PureParser.cpp */; };
 		D4905BF1239D1B5300C0704D /* PureScanner.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4905BCC239D1A4E00C0704D /* PureScanner.cpp */; };
-		D4905BF2239D1B5300C0704D /* PureParserExamples.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4905BCE239D1A4E00C0704D /* PureParserExamples.cpp */; };
+		D4905BF7239D605900C0704D /* pure_parser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4905BF5239D605900C0704D /* pure_parser.cpp */; };
+		D4905BF8239D605900C0704D /* pure_parser.cpp in Sources */ = {isa = PBXBuildFile; fileRef = D4905BF5239D605900C0704D /* pure_parser.cpp */; };
+		D4905BF9239D605900C0704D /* pure_parser_examples.c in Sources */ = {isa = PBXBuildFile; fileRef = D4905BF6239D605900C0704D /* pure_parser_examples.c */; };
+		D4905BFC239D61A200C0704D /* pure_parser_examples.c in Sources */ = {isa = PBXBuildFile; fileRef = D4905BF6239D605900C0704D /* pure_parser_examples.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -45,6 +48,9 @@
 		D4905BD0239D1A4E00C0704D /* PureParser.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = PureParser.hpp; sourceTree = "<group>"; };
 		D4905BD1239D1A4E00C0704D /* PureScanner.hpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.h; path = PureScanner.hpp; sourceTree = "<group>"; };
 		D4905BE9239D1AE800C0704D /* PureParserExamples */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = PureParserExamples; sourceTree = BUILT_PRODUCTS_DIR; };
+		D4905BF4239D605900C0704D /* pure_parser.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pure_parser.h; sourceTree = "<group>"; };
+		D4905BF5239D605900C0704D /* pure_parser.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = pure_parser.cpp; sourceTree = "<group>"; };
+		D4905BF6239D605900C0704D /* pure_parser_examples.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = pure_parser_examples.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +92,7 @@
 			isa = PBXGroup;
 			children = (
 				D4905B9F239D1A4E00C0704D /* cpp_src */,
+				D4905BF3239D605900C0704D /* c_wrapper */,
 			);
 			path = PureParser;
 			sourceTree = "<group>";
@@ -102,6 +109,17 @@
 			);
 			name = cpp_src;
 			path = ../../cpp_src;
+			sourceTree = "<group>";
+		};
+		D4905BF3239D605900C0704D /* c_wrapper */ = {
+			isa = PBXGroup;
+			children = (
+				D4905BF4239D605900C0704D /* pure_parser.h */,
+				D4905BF5239D605900C0704D /* pure_parser.cpp */,
+				D4905BF6239D605900C0704D /* pure_parser_examples.c */,
+			);
+			name = c_wrapper;
+			path = ../../c_wrapper;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -182,8 +200,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D4905BF7239D605900C0704D /* pure_parser.cpp in Sources */,
 				D4905BE4239D1A4E00C0704D /* PureParserExamples.cpp in Sources */,
 				D4905BE3239D1A4E00C0704D /* PureScanner.cpp in Sources */,
+				D4905BF9239D605900C0704D /* pure_parser_examples.c in Sources */,
 				D4905BD8239D1A4E00C0704D /* PureParser.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -192,9 +212,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D4905BF8239D605900C0704D /* pure_parser.cpp in Sources */,
+				D4905BFC239D61A200C0704D /* pure_parser_examples.c in Sources */,
 				D4905BF1239D1B5300C0704D /* PureScanner.cpp in Sources */,
 				D4905BF0239D1B5300C0704D /* PureParser.cpp in Sources */,
-				D4905BF2239D1B5300C0704D /* PureParserExamples.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -6,10 +6,7 @@
 //  <For detailed info about how this parser works, please refer to README.md file>
 //
 
-extern "C" {
 #include "pure_parser.h"
-}
-
 #include "../cpp_src/PureParser.hpp"
 #include <regex>
 #include <iostream>
@@ -61,8 +58,8 @@ void pure_parser_discard_alias(pure_parser_t *parser, const char *name) {
     get_impl(parser)->disableAlias(name);
 }
 
-void pure_parser_perform(pure_parser_t *parser, const char *formula, bool collapse_spaces, bool reset_on_finish, char **output, unsigned long *output_len) {
-    const std::string result = get_impl(parser)->perform(formula, collapse_spaces, reset_on_finish);
+void pure_parser_execute(pure_parser_t *parser, const char *formula, bool collapse_spaces, bool reset_on_finish, char **output, unsigned long *output_len) {
+    const std::string result = get_impl(parser)->execute(formula, collapse_spaces, reset_on_finish);
     const size_t result_len = result.size();
     
     if (output_len) {
@@ -70,8 +67,9 @@ void pure_parser_perform(pure_parser_t *parser, const char *formula, bool collap
     }
     
     if (result_len > 0) {
-        *output = (char *) malloc(result_len);
+        *output = (char *) malloc(result_len + 1);
         memcpy(*output, result.data(), result_len);
+        (*output)[result_len] = 0x00;
     }
     else {
         *output = NULL;

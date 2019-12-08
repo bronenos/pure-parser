@@ -74,10 +74,10 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string input, size_t 
     PureScanner scanner(input);
     std::list<PureElement> children_elements;
     std::optional<std::string> alias_name;
-
+    
     // The main scanning loop with some details below:
     *scanned_len = 0;
-while (scanner.canContinue()) {
+    while (scanner.canContinue()) {
         // If scanner currently scans the alias,
         // which means the `alias_name` is defined as empty string
         if (alias_name.has_value() && alias_name->length() == 0) {
@@ -350,12 +350,12 @@ std::string PureParser::removeExtraSpaces(std::string string) {
         return std::isspace(symbol);
     };
     
-    const auto front_begin = collapsed.begin();
-    const auto front_end = collapsed.end();
+    const auto front_begin = collapsed.cbegin();
+    const auto front_end = collapsed.cend();
     const auto front_iter = std::find_if_not(front_begin, front_end, _spaceDetector);
     
-    const auto back_begin = collapsed.rbegin();
-    const auto back_end = collapsed.rend();
+    const auto back_begin = collapsed.crbegin();
+    const auto back_end = collapsed.crend();
     const auto back_iter = std::find_if_not(back_begin, back_end, _spaceDetector).base();
     
     if (front_iter < back_iter) {

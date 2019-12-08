@@ -15,16 +15,20 @@
 #include <variant>
 
 enum PureElementType {
-    /// `payload` is the alias name, `children` are the frame's elements
+    /// `payload` is the alias name;
+    /// `children` are the frame's elements
     PureElementTypeFrame,
     
-    /// `payload` is the empty thing, `children` are the block's elements
+    /// `payload` is empty;
+    /// `children` are the block's elements
     PureElementTypeBlock,
     
-    /// `payload` is the variable name, `children` are empty
+    /// `payload` is the variable name;
+    /// `children` are empty
     PureElementTypeVariable,
     
-    /// `payload` is the textual contents, `children` are empty
+    /// `payload` is the textual content;
+    /// `children` are empty
     PureElementTypeSlice
 };
 
