@@ -1,39 +1,52 @@
 COMPILE=g++ -std=c++17
 ARCHIVE=ar rvs
+DIR=build
 
-cpp_compile: bin_dir PureScanner.o PureParser.o
-	$(ARCHIVE) bin/PureParser.a bin/PureScanner.o bin/PureParser.o
+cpp_lib: PureParser.a
+	make cpp_compile
+	make dir_clean
 
-cpp_lib: cpp_compile bin_clean
+cpp_run: PureParserExamples
+	$(DIR)/PureParserExamples
+	make dir_clean
 
-cpp_run: cpp_compile PureParserExamples.o bin_clean
-	bin/PureParserExamples
+c_lib: pure_parser.a
+	make c_compile
+	make dir_clean
 
-c_compile: bin_dir cpp_lib pure_parser.o
-	$(ARCHIVE) bin/pure_parser.a bin/PureParser.a bin/pure_parser.o
+c_run: pure_parser_examples
+	$(DIR)/pure_parser_examples
+	make dir_clean
 
-c_lib: c_compile bin_clean
+dir_create:
+	mkdir -p $(DIR)
 
-c_run: cpp_compile c_compile pure_parser_examples.o bin_clean
-	bin/pure_parser_examples
+dir_clean:
+	rm $(DIR)/*.o
 
-bin_dir:
-	mkdir -p bin
+cpp_compile: PureParser.a
+	cp cpp_src/PureParser.hpp $(DIR)
 
-bin_clean:
-	rm bin/*.o
+PureScanner.o: dir_create
+	$(COMPILE) -c cpp_src/PureScanner.cpp -o $(DIR)/PureScanner.o
 
-PureScanner.o:
-	$(COMPILE) -c cpp_src/PureScanner.cpp -o bin/PureScanner.o
+PureParser.o: dir_create
+	$(COMPILE) -c cpp_src/PureParser.cpp -o $(DIR)/PureParser.o
 
-PureParser.o:
-	$(COMPILE) -c cpp_src/PureParser.cpp -o bin/PureParser.o
+PureParser.a: dir_create PureScanner.o PureParser.o
+	$(ARCHIVE) $(DIR)/PureParser.a $(DIR)/PureScanner.o $(DIR)/PureParser.o
 
-PureParserExamples.o: PureScanner.o PureParser.o
-	$(COMPILE) bin/PureParser.a cpp_src/PureParserExamples.cpp -o bin/PureParserExamples
+PureParserExamples: dir_create PureParser.a
+	$(COMPILE) $(DIR)/PureParser.a cpp_src/PureParserExamples.cpp -o $(DIR)/PureParserExamples
 
-pure_parser.o:
-	$(COMPILE) -c c_wrapper/pure_parser.cpp -o bin/pure_parser.o
+c_compile: pure_parser.a
+	cp c_wrapper/pure_parser.h $(DIR)
 
-pure_parser_examples.o: pure_parser.o
-	$(COMPILE) bin/PureParser.a bin/pure_parser.o c_wrapper/pure_parser_examples.c -o bin/pure_parser_examples
+pure_parser.o: dir_create
+	$(COMPILE) -c c_wrapper/pure_parser.cpp -o $(DIR)/pure_parser.o
+
+pure_parser.a: dir_create PureScanner.o PureParser.o pure_parser.o
+	$(ARCHIVE) $(DIR)/pure_parser.a $(DIR)/PureScanner.o $(DIR)/PureParser.o $(DIR)/pure_parser.o
+
+pure_parser_examples: dir_create pure_parser.a
+	$(COMPILE) $(DIR)/pure_parser.a c_wrapper/pure_parser_examples.c -o $(DIR)/pure_parser_examples
