@@ -12,28 +12,73 @@
 #include <string>
 #include <optional>
 
-enum PureScannerFlushMode {
-    PureScannerFlushModeLast,
-    PureScannerFlushModeForward
-};
-
-/*
- The scanner, internal tool
-*/
+/**
+ * The scanner tool,
+ * helps doing detection inside an input source
+ * and extract contents between the keyword tokens
+ */
 class PureScanner {
 public:
-    PureScanner(std::string input);
+    /**
+     * Create the scanner using an `input` for operating with
+     * @param input an input for operating with
+     */
+    explicit PureScanner(std::string input);
+
+    /**
+     * Configure the scanner from scratch for operating with new `input`,
+     * and store the `last_slice` for following purposes
+     * @param input a new input for operating with
+     * @param last_slice slice for following purposes
+     */
     void reset(std::string input, std::string last_slice = std::string());
 
+    /**
+     * Detects if the scanner still has data to continue scanning
+     * @return whether we can continue the scanning
+     */
     bool canContinue() const;
-    bool findAndSlice(std::string needle);
-    bool extractWithin(std::string opener_token, std::string closer_token);
+
+    /**
+     * Detects if the current scanning position points to `needle`;
+     * if so, the slice between the last detecting and the `needle` are stored into `last_slice`,
+     * and the slice following the `needle` are stored into `following_slice`
+     * @param needle token used for finding and slicing
+     * @return status of operation
+     */
+    bool detectAndSlice(std::string needle);
+
+    /**
+     * Detects if the current scanning position points to subject
+     * surrounded by `opener_token` and `closer_token`;
+     * if so, the contents including these tokens are stored into `last_slice`,
+     * and the contents following the `closer_token` are stored into `following_slice`
+     * @param opener_token token that starts the subject
+     * @param closer_token token that finishes the subject
+     * @return status of operation
+     */
+    bool detectAndExtract(std::string opener_token, std::string closer_token);
+
+    /**
+     * Move the internal cursor forward inside the contents
+     * @param offset the moving distance
+     */
     void lookBy(size_t offset);
+
+    /**
+     * Skip some contents
+     * @param offset the amount to skip
+     */
     void skipBy(size_t offset);
 
 public:
+    /// The current input this scanner operates over
     std::string input;
+
+    /// The found slice after recently detecting operation
     std::string last_slice;
+
+    /// The remaining slice after recently detecting operation
     std::string following_slice;
 
 private:

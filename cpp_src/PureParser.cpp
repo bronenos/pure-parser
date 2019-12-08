@@ -74,7 +74,7 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
     *scanned_len = 0;
     while (scanner.canContinue()) {
         if (alias_name.has_value() && alias_name->length() == 0) {
-            if (scanner.findAndSlice(_config.alias_token)) {
+            if (scanner.detectAndSlice(_config.alias_token)) {
                 alias_name = scanner.last_slice;
                 skip_frame = (_enabled_aliases.find(*alias_name) == _enabled_aliases.end());
                 *scanned_len += scanner.last_slice.length();
@@ -85,12 +85,12 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
             }
         }
         else {
-            if (not alias_name.has_value() && parsed_elements.empty() && scanner.findAndSlice(_config.alias_token)) {
+            if (not alias_name.has_value() && parsed_elements.empty() && scanner.detectAndSlice(_config.alias_token)) {
                 alias_name = std::string();
                 parsed_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
                 *scanned_len += scanner.last_slice.length();
             }
-            else if (scanner.findAndSlice(_config.element_token)) {
+            else if (scanner.detectAndSlice(_config.element_token)) {
                 parsed_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
                 *scanned_len += scanner.last_slice.length() + _config.element_token.length();
 
@@ -106,7 +106,7 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
                     parsed_elements.emplace_back(PureElementTypeSlice, _config.element_token);
                 }
             }
-            else if (scanner.findAndSlice(_config.separator_token)) {
+            else if (scanner.detectAndSlice(_config.separator_token)) {
                 if (skip_frame) {
                     return std::nullopt;
                 }
@@ -157,7 +157,7 @@ std::optional<PureElement> PureParser::recognizeBlockElement(std::string source,
     PureScanner scanner(source);
     std::list<PureElement> block_frames;
 
-    if (scanner.extractWithin(_config.block_opener_token, _config.block_closer_token)) {
+    if (scanner.detectAndExtract(_config.block_opener_token, _config.block_closer_token)) {
         *scanned_len = _config.block_opener_token.length() + scanner.last_slice.length() + _config.block_closer_token.length();
         scanner.reset(scanner.last_slice);
     }
@@ -174,7 +174,7 @@ std::optional<PureElement> PureParser::recognizeBlockElement(std::string source,
             scanner.skipBy(frame_len);
         }
 
-        if (scanner.findAndSlice(_config.separator_token)) {
+        if (scanner.detectAndSlice(_config.separator_token)) {
             continue;
         }
         else {

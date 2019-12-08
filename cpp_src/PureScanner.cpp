@@ -25,7 +25,7 @@ bool PureScanner::canContinue() const {
 	return (_current_iter < input.end());
 }
 
-bool PureScanner::findAndSlice(std::string needle) {
+bool PureScanner::detectAndSlice(std::string needle) {
     const size_t offset = _current_iter - input.begin();
     if (input.find(needle, offset) == offset) {
         const std::string found_data = input.substr(0, offset);
@@ -39,7 +39,7 @@ bool PureScanner::findAndSlice(std::string needle) {
     }
 }
 
-bool PureScanner::extractWithin(std::string opener_token, std::string closer_token) {
+bool PureScanner::detectAndExtract(std::string opener_token, std::string closer_token) {
 	const size_t base_index = _current_iter - input.begin();
 	size_t since_index = base_index;
 	size_t depth = 0;
