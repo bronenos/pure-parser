@@ -14,7 +14,7 @@
 
 /**
  * The scanner tool,
- * helps doing detection inside an input source
+ * helps doing detection inside an input
  * and extract contents between the keyword tokens
  */
 class PureScanner {

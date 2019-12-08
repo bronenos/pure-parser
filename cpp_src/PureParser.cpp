@@ -70,8 +70,8 @@ std::string PureParser::execute(std::string formula, bool collapse_spaces, bool 
     }
 }
 
-std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t *scanned_len) {
-    PureScanner scanner(source);
+std::optional<PureElement> PureParser::recognizeFrame(std::string input, size_t *scanned_len) {
+    PureScanner scanner(input);
     std::list<PureElement> children_elements;
     std::optional<std::string> alias_name;
 
@@ -156,15 +156,15 @@ while (scanner.canContinue()) {
     return PureElement(PureElementTypeFrame, payload, children_elements);
 }
 
-std::optional<PureElement> PureParser::recognizeElement(std::string source, size_t *scanned_len) {
+std::optional<PureElement> PureParser::recognizeElement(std::string input, size_t *scanned_len) {
     // First, try to recognize the element as block
-    std::optional<PureElement> element = recognizeBlockElement(source, scanned_len);
+    std::optional<PureElement> element = recognizeBlockElement(input, scanned_len);
     if (element.has_value()) {
         return element;
     }
 
     // If not, try to recognize it as variable
-    element = recognizeVariableElement(source, scanned_len);
+    element = recognizeVariableElement(input, scanned_len);
     if (element.has_value()) {
         return element;
     }
@@ -173,13 +173,13 @@ std::optional<PureElement> PureParser::recognizeElement(std::string source, size
     return std::nullopt;
 }
 
-std::optional<PureElement> PureParser::recognizeBlockElement(std::string source, size_t *scanned_len) {
+std::optional<PureElement> PureParser::recognizeBlockElement(std::string input, size_t *scanned_len) {
     // If input does not start with block opener token, it's not the block
-    if (source.find(_config.block_opener_token) != 0) {
+    if (input.find(_config.block_opener_token) != 0) {
         return std::nullopt;
     }
 
-    PureScanner scanner(source);
+    PureScanner scanner(input);
     std::list<PureElement> block_frames;
 
     // First, extract the block payload that is between opener and closer tokens,
@@ -224,21 +224,21 @@ std::optional<PureElement> PureParser::recognizeBlockElement(std::string source,
     return PureElement(PureElementTypeBlock, std::string(), block_frames);
 }
 
-std::optional<PureElement> PureParser::recognizeVariableElement(std::string source, size_t *scanned_len) {
+std::optional<PureElement> PureParser::recognizeVariableElement(std::string input, size_t *scanned_len) {
     // Allowed symbols are: letters, digits, underscore
     const auto isAllowedSymbol = [](char symbol) -> bool {
         return (isalpha(symbol) || isdigit(symbol) || (symbol == '_'));
     };
 
     // If input does not start with allowed symbol, it's not a variable
-    const auto begin = source.begin();
+    const auto begin = input.begin();
     if (!isAllowedSymbol(*begin)) {
         return std::nullopt;
     }
 
     // While scanning the input...
     auto iter = begin;
-    while (iter < source.end()) {
+    while (iter < input.end()) {
         // Pass the allowed symbols
         if (isAllowedSymbol(*iter)) {
             iter++;
@@ -248,15 +248,15 @@ std::optional<PureElement> PureParser::recognizeVariableElement(std::string sour
         // When an non-allowed symbol was found, stop the scanning
         // and use the just captured symbols as variable name
         const size_t variable_len = iter - begin;
-        const std::string variable = source.substr(0, variable_len);
+        const std::string variable = input.substr(0, variable_len);
         *scanned_len = variable_len;
         return PureElement(PureElementTypeVariable, variable);
     }
 
     // If the loop reached the end,
     // then the entire input acts like valid variable name
-    *scanned_len = source.length();
-    return PureElement(PureElementTypeVariable, source);
+    *scanned_len = input.length();
+    return PureElement(PureElementTypeVariable, input);
 }
 
 std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {

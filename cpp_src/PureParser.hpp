@@ -76,10 +76,10 @@ public:
     std::string execute(std::string formula, bool collapse_spaces, bool reset_on_finish);
 
 private:
-    std::optional<PureElement> recognizeFrame(std::string source, size_t *scanned_len);
-    std::optional<PureElement> recognizeElement(std::string source, size_t *scanned_len);
-    std::optional<PureElement> recognizeBlockElement(std::string source, size_t *scanned_len);
-    std::optional<PureElement> recognizeVariableElement(std::string source, size_t *scanned_len);
+    std::optional<PureElement> recognizeFrame(std::string input, size_t *scanned_len);
+    std::optional<PureElement> recognizeElement(std::string input, size_t *scanned_len);
+    std::optional<PureElement> recognizeBlockElement(std::string input, size_t *scanned_len);
+    std::optional<PureElement> recognizeVariableElement(std::string input, size_t *scanned_len);
 
     std::optional<std::string> resolveFrame(const PureElement &frame);
     std::optional<std::string> resolveSlice(const PureElement &slice);
