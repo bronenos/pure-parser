@@ -16,8 +16,9 @@
 #include <utility>
 #include <optional>
 
-/*
- Default tokens
+/**
+ * By default, the config
+ * uses these tokens for scanning
 */
 extern const char * const kPureParserDefaultElementToken; // "$"
 extern const char * const kPureParserDefaultBlockOpenerToken; // "["
@@ -25,9 +26,10 @@ extern const char * const kPureParserDefaultBlockCloserToken; // "]"
 extern const char * const kPureParserDefaultSeparatorToken; // "##"
 extern const char * const kPureParserDefaultAliasToken; // ":"
 
-/*
- Parser configuration with tokens to use when parsing formulas
-*/
+/**
+ * The parsing configuration that you can redefine
+ * to get your own behaviour of scanning process
+ */
 struct PureConfig {
     std::string element_token = kPureParserDefaultElementToken;
     std::string block_opener_token = kPureParserDefaultBlockOpenerToken;
@@ -36,39 +38,41 @@ struct PureConfig {
     std::string alias_token = kPureParserDefaultAliasToken;
 };
 
-/*
- The parser itself
-*/
+/**
+ * The PureParser itself
+ */
 class PureParser {
 public:
+    /**
+     * Create the parser with the custom configuration,
+     * or use the built-in one with standard tokens listed above
+     */
     PureParser(PureConfig config = {});
 
-    /*
-     Memory management:
-     - reset all variables & aliases, any time between different usages
-    */
+    /**
+     * Reset all variables and aliases being assigned between executes
+     */
     void reset();
 
-    /*
-     Variables management:
-     - assign the variable with value
-     - discard the variable
-    */
+    /**
+     * Variables management:
+     * - assign the value to variable
+     * - discard the variable
+     */
     void assignVariable(std::string name, std::string value);
     void discardVariable(std::string name);
 
-    /*
-     Aliases management:
-     - enable the alias
-     - discard the alias
-    */
+    /**
+     * Alias management:
+     * - enable the alias
+     * - discard the alias
+     */
     void enableAlias(std::string name);
     void disableAlias(std::string name);
 
-    /*
-     Performing:
-     - calculates the formula with assigned variables and enabled aliases
-    */
+    /**
+     * Execute the formula with previously assigned variables and aliases
+     */
     std::string execute(std::string formula, bool collapse_spaces, bool reset_on_finish);
 
 private:
