@@ -14,9 +14,6 @@
 #include <optional>
 #include <variant>
 
-struct PureElement;
-typedef std::variant<std::list<PureElement>, std::string> pure_payload_t;
-
 enum PureElementType {
     PureElementTypeFrame,
     PureElementTypeBlock,
@@ -26,26 +23,19 @@ enum PureElementType {
 
 struct PureElement {
     PureElementType type;
-    pure_payload_t payload;
+    std::string payload;
+    std::list<PureElement> children;
 
-    PureElement() {
-        this->type = PureElementTypeSlice;
-        this->payload = pure_payload_t(std::string());
+    PureElement(PureElementType type, std::string payload = std::string(), std::list<PureElement> children = {}) {
+        this->type = type;
+        this->payload = payload;
+        this->children = children;
     }
 
     PureElement(const PureElement &other) {
         this->type = other.type;
         this->payload = other.payload;
-    }
-
-    PureElement(PureElementType type, std::list<PureElement> elements) {
-        this->type = type;
-        this->payload = pure_payload_t(elements);
-    }
-
-    PureElement(PureElementType type, std::string slice) {
-        this->type = type;
-        this->payload = pure_payload_t(slice);
+        this->children = other.children;
     }
 };
 

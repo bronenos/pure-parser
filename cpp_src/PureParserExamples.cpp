@@ -119,7 +119,7 @@ static test_result_t test_InactiveBlock() {
     };
 }
     
-static test_result_t test_Complex() {
+static test_result_t test_ComplexActiveAlias() {
     PureParser parser;
     const std::string formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time";
     
@@ -131,6 +131,24 @@ static test_result_t test_Complex() {
     const std::string output = parser.execute(formula, true, true);
     const std::string reference = "You changed reminder «Check his payment» for you on today at 11:30 AM";
     
+    return test_result_t {
+        .formula = formula,
+        .output = output,
+        .reference = reference
+    };
+}
+
+static test_result_t test_ComplexInactiveAlias() {
+    PureParser parser;
+    const std::string formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time";
+
+    parser.assignVariable("comment", "Check his payment");
+    parser.assignVariable("date", "today");
+    parser.assignVariable("time", "11:30 AM");
+
+    const std::string output = parser.execute(formula, true, true);
+    const std::string reference = "You changed reminder «Check his payment» on today at 11:30 AM";
+
     return test_result_t {
         .formula = formula,
         .output = output,
@@ -153,7 +171,8 @@ int main_cpp() {
         declare_test_case(test_VariableAndBlockWithPlain),
         declare_test_case(test_BlockWithRich),
         declare_test_case(test_InactiveBlock),
-        declare_test_case(test_Complex)
+        declare_test_case(test_ComplexActiveAlias),
+        declare_test_case(test_ComplexInactiveAlias)
     };
     #undef declare_test_case
 

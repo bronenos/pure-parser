@@ -78,6 +78,7 @@ private:
     std::optional<PureElement> recognizeVariableElement(std::string source, size_t *scanned_len);
 
     std::optional<std::string> resolveFrame(const PureElement &frame);
+    std::optional<std::string> resolveSlice(const PureElement &slice);
     std::optional<std::string> resolveElement(const PureElement &element);
     std::optional<std::string> resolveBlockElement(const PureElement &block);
     std::optional<std::string> resolveVariableElement(const PureElement &variable);

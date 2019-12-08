@@ -69,14 +69,12 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
     PureScanner scanner(source);
     std::list<PureElement> parsed_elements;
     std::optional<std::string> alias_name;
-    bool skip_frame = false;
 
     *scanned_len = 0;
     while (scanner.canContinue()) {
         if (alias_name.has_value() && alias_name->length() == 0) {
             if (scanner.detectAndSlice(_config.alias_token)) {
                 alias_name = scanner.last_slice;
-                skip_frame = (_enabled_aliases.find(*alias_name) == _enabled_aliases.end());
                 *scanned_len += scanner.last_slice.length();
             }
             else {
@@ -107,15 +105,11 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
                 }
             }
             else if (scanner.detectAndSlice(_config.separator_token)) {
-                if (skip_frame) {
-                    return std::nullopt;
-                }
-                else {
-                    parsed_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
-                    *scanned_len += scanner.last_slice.length();
+                const std::string payload = alias_name.value_or(std::string());
+                parsed_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
 
-                    return PureElement(PureElementTypeFrame, parsed_elements);
-                }
+                *scanned_len += scanner.last_slice.length();
+                return PureElement(PureElementTypeFrame, payload, parsed_elements);
             }
             else {
                 scanner.lookBy(1);
@@ -124,15 +118,11 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string source, size_t
         }
     }
 
-    if (skip_frame) {
-        return std::nullopt;
-    }
-    else {
-        parsed_elements.emplace_back(PureElementTypeSlice, scanner.following_slice);
-        *scanned_len += scanner.following_slice.length();
+    const std::string payload = alias_name.value_or(std::string());
+    parsed_elements.emplace_back(PureElementTypeSlice, scanner.following_slice);
 
-        return PureElement(PureElementTypeFrame, parsed_elements);
-    }
+    *scanned_len += scanner.following_slice.length();
+    return PureElement(PureElementTypeFrame, payload, parsed_elements);
 }
 
 std::optional<PureElement> PureParser::recognizeElement(std::string source, size_t *scanned_len) {
@@ -182,7 +172,7 @@ std::optional<PureElement> PureParser::recognizeBlockElement(std::string source,
         }
     }
 
-    return PureElement(PureElementTypeBlock, block_frames);
+    return PureElement(PureElementTypeBlock, std::string(), block_frames);
 }
 
 std::optional<PureElement> PureParser::recognizeVariableElement(std::string source, size_t *scanned_len) {
@@ -214,10 +204,13 @@ std::optional<PureElement> PureParser::recognizeVariableElement(std::string sour
 }
 
 std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {
-    const auto frame_elements = std::get<std::list<PureElement>>(frame.payload);
-    std::string output;
+    const std::string alias = frame.payload;
+    if (not alias.empty() && _enabled_aliases.find(alias) == _enabled_aliases.end()) {
+        return std::nullopt;
+    }
 
-    for (const auto &element : frame_elements) {
+    std::string output;
+    for (const auto &element : frame.children) {
         const std::optional<std::string> element_output = resolveElement(element);
         if (element_output.has_value()) {
             output += *element_output;
@@ -230,19 +223,21 @@ std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {
     return output;
 }
 
+std::optional<std::string> PureParser::resolveSlice(const PureElement &slice) {
+    return slice.payload;
+}
+
 std::optional<std::string> PureParser::resolveElement(const PureElement &element) {
     switch (element.type) {
         case PureElementTypeFrame: return resolveFrame(element);
         case PureElementTypeBlock: return resolveBlockElement(element);
         case PureElementTypeVariable: return resolveVariableElement(element);
-        case PureElementTypeSlice: return std::get<std::string>(element.payload);
+        case PureElementTypeSlice: return resolveSlice(element);
     }
 }
 
 std::optional<std::string> PureParser::resolveBlockElement(const PureElement &block) {
-    const auto block_elements = std::get<std::list<PureElement>>(block.payload);
-
-    for (const auto &element : block_elements) {
+    for (const auto &element : block.children) {
         const std::optional<std::string> element_output = resolveElement(element);
         if (element_output.has_value()) {
             return *element_output;
@@ -253,7 +248,7 @@ std::optional<std::string> PureParser::resolveBlockElement(const PureElement &bl
 }
 
 std::optional<std::string> PureParser::resolveVariableElement(const PureElement &variable) {
-    const std::string variable_name = std::get<std::string>(variable.payload);
+    const std::string variable_name = variable.payload;
     const auto variable_iter = _assigned_variables.find(variable_name);
 
     if (variable_iter == _assigned_variables.end()) {

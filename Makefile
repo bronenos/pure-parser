@@ -11,7 +11,7 @@ build_c:
 	ar rvs bin/pure_parser.a bin/pure_parser.o
 	rm bin/pure_parser.o
 
-test_cpp:
+run_cpp:
 	mkdir -p bin
 	g++ -std=c++17 cpp_src/PureScanner.cpp cpp_src/PureParser.cpp cpp_src/PureParserExamples.cpp -o bin/PureParserExamples.o
 	bin/PureParserExamples.o
