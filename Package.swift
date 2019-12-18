@@ -7,7 +7,7 @@ let package = Package(
     products: [
         .library(
             name: "PureParser",
-            targets: ["PureParserCpp", "PureParserC", "PureParserSwift"])
+            targets: ["PureParserCpp", "PureParserC", "PureParser"])
     ],
     dependencies: [
     ],
@@ -29,7 +29,7 @@ let package = Package(
             ],
             publicHeadersPath: "."),
         .target(
-            name: "PureParserSwift",
+            name: "PureParser",
             dependencies: ["PureParserC"],
             path: "swift_wrapper",
             sources: [
