@@ -35,10 +35,10 @@ let package = Package(
             dependencies: [
                 .target(name: "pure_parser")
             ],
+            path: "swift_wrapper",
             sources: [
                 "PureParser.swift"
-            ],
-            path: "swift_wrapper")
+            ])
     ],
     cxxLanguageStandard: .cxx1z
 )
