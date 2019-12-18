@@ -58,6 +58,14 @@ public:
      * @return status of operation
      */
     bool detectAndExtract(std::string opener_token, std::string closer_token);
+    
+    /**
+     * Detects if the current scanning position points to subject
+     * that could be procesed by callback with success
+     * @param callback callback to process the current subject
+     * @return status of processing
+     */
+    bool detectWithCallback(std::function<bool(char)> callback);
 
     /**
      * Move the internal cursor forward inside the contents

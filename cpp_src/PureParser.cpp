@@ -74,6 +74,7 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string input, size_t 
     PureScanner scanner(input);
     std::list<PureElement> children_elements;
     std::optional<std::string> alias_name;
+    bool any_symbol_scanned = false;
     
     // The main scanning loop with some details below:
     *scanned_len = 0;
@@ -98,7 +99,7 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string input, size_t 
         else {
             // (0) If scanner points to alias token at first time,
             // and no alias or any elements were prevously captured
-            if (not alias_name.has_value() && children_elements.empty() && scanner.detectAndSlice(_config.alias_token)) {
+            if (not alias_name.has_value() && children_elements.empty() && not any_symbol_scanned && scanner.detectAndSlice(_config.alias_token)) {
                 // Indicate the `alias_name` as empty string instead of being `null`
                 // to detect that we have started the alias name scanning
                 alias_name = std::string();
@@ -141,6 +142,11 @@ std::optional<PureElement> PureParser::recognizeFrame(std::string input, size_t 
             }
             // No especial tokens were found, so just continue looking
             else {
+                if (not any_symbol_scanned) {
+                    const auto callback = [](char symbol) { return !isspace(symbol); };
+                    any_symbol_scanned = scanner.detectWithCallback(callback);
+                }
+                
                 scanner.lookBy(1);
                 continue;
             }

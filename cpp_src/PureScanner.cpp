@@ -105,6 +105,10 @@ bool PureScanner::detectAndExtract(std::string opener_token, std::string closer_
 	return false;
 }
 
+bool PureScanner::detectWithCallback(std::function<bool(char)> callback) {
+    return callback(*_current_iter);
+}
+
 void PureScanner::lookBy(size_t offset) {
     /// Just move the cursor, without the contents modification
     _current_iter += offset;

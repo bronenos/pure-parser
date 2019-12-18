@@ -1,5 +1,8 @@
 import XCTest
+
+#if canImport(PureParserC)
 import PureParserC
+#endif
 
 final class PureParserExamples: XCTestCase {
     static var allTests = [
@@ -17,7 +20,7 @@ final class PureParserExamples: XCTestCase {
         let formula = "Hello world"
         
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "Hello world"
         )
     }
@@ -29,7 +32,7 @@ final class PureParserExamples: XCTestCase {
         parser.assign(variable: "name", value: "Stan")
         
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "Hello, Stan"
         )
     }
@@ -42,7 +45,7 @@ final class PureParserExamples: XCTestCase {
         parser.assign(variable: "anotherName", value: "Paul")
 
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "Please wait, Stan: we're calling Paul"
         )
     }
@@ -54,7 +57,7 @@ final class PureParserExamples: XCTestCase {
         parser.assign(variable: "name", value: "Stan")
 
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "Please wait, Stan: we're calling another guy"
         )
     }
@@ -66,7 +69,7 @@ final class PureParserExamples: XCTestCase {
         parser.assign(variable: "folder", value: "Documents")
 
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "Congrats! You saved it in folder 'Documents'."
         )
     }
@@ -76,7 +79,7 @@ final class PureParserExamples: XCTestCase {
         let formula = "Congrats! You saved it $[in folder '$folder']."
         
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "Congrats! You saved it."
         )
     }
@@ -91,7 +94,7 @@ final class PureParserExamples: XCTestCase {
         parser.activate(alias: "target", true)
 
         XCTAssertEqual(
-            parser.perform(formula, collapseSpaces: true, resetOnFinish: true),
+            parser.execute(formula, collapseSpaces: true, resetOnFinish: true),
             "You changed reminder «Check his payment» for you on today at 11:30 AM"
         )
     }

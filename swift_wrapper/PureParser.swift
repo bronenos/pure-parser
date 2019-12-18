@@ -7,7 +7,10 @@
 //
 
 import Foundation
+
+#if canImport(PureParserC)
 import PureParserC
+#endif
 
 public protocol IPureParser: class {
     func assign(variable name: String, value: String?)
