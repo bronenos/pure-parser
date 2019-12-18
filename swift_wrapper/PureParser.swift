@@ -11,7 +11,7 @@ import Foundation
 public protocol IPureParser: class {
     func assign(variable name: String, value: String?)
     func activate(alias: String, _ rule: Bool)
-    func perform(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String
+    func execute(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String
 }
 
 @objc(PureParser) public final class PureParser: NSObject, IPureParser {
@@ -46,10 +46,10 @@ public protocol IPureParser: class {
         }
     }
     
-    @objc(perform:collapseSpaces:resetOnFinish:) public func perform(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String {
+    @objc(execute:collapseSpaces:resetOnFinish:) public func execute(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String {
         var result: UnsafeMutablePointer<Int8>?
         var result_len = UInt(0)
-        pure_parser_perform(&parser, formula, collapseSpaces, resetOnFinish, &result, &result_len)
+        pure_parser_execute(&parser, formula, collapseSpaces, resetOnFinish, &result, &result_len)
         
         if let result = result, result_len > 0 {
             return String(bytesNoCopy: result, length: Int(result_len), encoding: .utf8, freeWhenDone: true) ?? String()

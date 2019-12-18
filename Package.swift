@@ -7,7 +7,7 @@ let package = Package(
     products: [
         .library(
             name: "PureParser",
-            targets: ["PureParser"])
+            targets: ["PureParserSwift"])
     ],
     dependencies: [
     ],
