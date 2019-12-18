@@ -6,12 +6,6 @@ let package = Package(
     name: "PureParserSwift",
     products: [
         .library(
-            name: "PureParserCpp",
-            targets: ["PureParserCpp"]),
-        .library(
-            name: "PureParserC",
-            targets: ["PureParserCpp", "PureParserC"]),
-        .library(
             name: "PureParserSwift",
             targets: ["PureParserCpp", "PureParserC", "PureParserSwift"])
     ],
