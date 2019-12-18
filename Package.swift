@@ -15,13 +15,15 @@ let package = Package(
         .target(
             name: "PureParser",
             dependencies: [],
-            path: "cpp_src"),
+            path: "cpp_src",
+            publicHeadersPath: "cpp_src"),
         .target(
             name: "pure_parser",
             dependencies: [
                 .target(name: "PureParser")
             ],
-            path: "c_wrapper"),
+            path: "c_wrapper",
+            publicHeadersPath: "c_wrapper"),
         .target(
             name: "PureParserSwift",
             dependencies: [
