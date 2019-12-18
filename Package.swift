@@ -18,7 +18,8 @@ let package = Package(
             path: "cpp_src",
             sources: [
                 "PureScanner.cpp", "PureParser.cpp"
-            ]),
+            ],
+            publicHeadersPath: "."),
         .target(
             name: "pure_parser",
             dependencies: [
@@ -27,7 +28,8 @@ let package = Package(
             path: "c_wrapper",
             sources: [
                 "pure_parser.cpp"
-            ]),
+            ],
+            publicHeadersPath: "."),
         .target(
             name: "PureParserSwift",
             dependencies: [
