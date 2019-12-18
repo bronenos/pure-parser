@@ -3,10 +3,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "PureParser",
+    name: "PureParserSwift",
     products: [
         .library(
-            name: "PureParser",
+            name: "PureParserSwift",
             targets: ["PureParserSwift"])
     ],
     dependencies: [
