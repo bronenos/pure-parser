@@ -7,19 +7,19 @@ let package = Package(
     products: [
         .library(
             name: "PureParserCpp",
-            targets: ["PureParser"]),
+            targets: ["PureParserCpp"]),
         .library(
             name: "PureParserC",
-            targets: ["PureParser", "pure_parser"]),
+            targets: ["PureParserCpp", "PureParserC"]),
         .library(
             name: "PureParserSwift",
-            targets: ["PureParser", "pure_parser", "PureParserSwift"])
+            targets: ["PureParserCpp", "PureParserC", "PureParserSwift"])
     ],
     dependencies: [
     ],
     targets: [
         .target(
-            name: "PureParser",
+            name: "PureParserCpp",
             dependencies: [],
             path: "cpp_src",
             sources: [
@@ -27,7 +27,7 @@ let package = Package(
             ],
             publicHeadersPath: "."),
         .target(
-            name: "pure_parser",
+            name: "PureParserC",
             dependencies: ["PureParserCpp"],
             path: "c_wrapper",
             sources: [
