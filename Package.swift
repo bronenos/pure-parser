@@ -15,13 +15,19 @@ let package = Package(
         .target(
             name: "PureParser",
             dependencies: [],
-            path: "swift_wrapper",
-            sources: ["PureParser.swift"]),
-        .testTarget(
-            name: "PureParserTests",
-            dependencies: ["PureParser"],
-            path: "swift_wrapper",
-            sources: ["PureParserExamples.swift"])
+            path: "cpp_src"),
+        .target(
+            name: "pure_parser",
+            dependencies: [
+                .target(name: "PureParser")
+            ],
+            path: "c_wrapper"),
+        .target(
+            name: "PureParserSwift",
+            dependencies: [
+                .target(name: "pure_parser")
+            ],
+            path: "swift_wrapper")
     ],
     cxxLanguageStandard: .cxx1z
 )
