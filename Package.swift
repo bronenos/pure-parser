@@ -7,17 +7,19 @@ let package = Package(
     products: [
         .library(
             name: "PureParser",
-            targets: ["PureParser"]),
+            targets: ["PureParser"])
     ],
     dependencies: [
     ],
     targets: [
         .target(
             name: "PureParser",
-            dependencies: []),
+            dependencies: [],
+            path: "swift_wrapper"),
         .testTarget(
             name: "PureParserTests",
-            dependencies: ["PureParser"]),
+            dependencies: ["PureParser"],
+            path: "swift_wrapper")
     ],
     cxxLanguageStandard: .cxx1z
 )

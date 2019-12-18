@@ -16,7 +16,7 @@ PureParser allows putting the basic logic into strings themselves to control the
 ```
 git clone https://github.com/JivoSite/pure-parser.git
 cd pure-parser
-make cpp_lib // check `build` folder
+make cpp_lib # check `build` folder
 ```
 
 ### C static library
@@ -24,7 +24,7 @@ make cpp_lib // check `build` folder
 ```
 git clone https://github.com/JivoSite/pure-parser.git
 cd pure-parser
-make c_lib // check `build` folder
+make c_lib # check `build` folder
 ```
 
 ### Swift Package Manager
@@ -50,7 +50,7 @@ const std::string formula = "You have $[:none: no coupons ## :one: one coupon ##
 parser.enableAlias("one");
 parser.enableAlias("expiring");
 parser.assignVariable("date", "11/11/19");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 
 // You have one coupon expiring on 11/11/19
 ```
@@ -71,7 +71,7 @@ pure_parser_assign_var(&parser, "date", "11/11/19")
 
 char *result_buff = NULL;
 size_t result_len = 0;
-pure_parser_perform(&parser, formula, true, true, &result_buff, &result_len);
+pure_parser_execute(&parser, formula, true, true, &result_buff, &result_len);
 
 // You have one coupon expiring on 11/11/19
 ```
@@ -85,7 +85,7 @@ let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupo
 parser.activate(alias: "one", true)
 parser.activate(alias: "expiring", true)
 parser.assign(variable: "date", value: "11/11/19")
-parser.perform(formula, collapseSpaces: true, resetOnFinish: true)
+parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
 ```
 
 ## What's inside
@@ -101,7 +101,7 @@ Let's take a look a bit closer.
 PureParser parser;
 const char *formula = "Hello world";
 
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "Hello world"
 ```
 
@@ -116,7 +116,7 @@ PureParser parser;
 const char *formula = "You saved the photo into folder '$folder'.";
 
 parser.assignVariable("folder", "Family");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You saved the photo into folder 'Family'."
 ```
 
@@ -132,11 +132,11 @@ parser.perform(formula, true, true);
 PureParser parser;
 const char *formula = "You saved the photo into $[folder '$folder' ## default folder].";
 
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You saved the photo into default folder."
 
 parser.assignVariable("folder", "Family");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You saved the photo into folder 'Family'."
 ```
 
@@ -144,11 +144,11 @@ parser.perform(formula, true, true);
 PureParser parser;
 const char *formula = "You saved the photo $[into folder '$folder'].";
 
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You saved the photo."
 
 parser.assignVariable("folder", "Family");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You saved the photo into folder 'Family'."
 ```
 
@@ -164,19 +164,19 @@ parser.perform(formula, true, true);
 PureParser parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
 
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "" // no alias activated, no variables set
 
 parser.enableAlias("none");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You have no coupons"
 
 parser.enableAlias("one");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You have one coupon"
 
 parser.assignVariable("number", "12");
-parser.perform(formula, true, true);
+parser.execute(formula, true, true);
 // "You have 12 coupons"
 ```
 
