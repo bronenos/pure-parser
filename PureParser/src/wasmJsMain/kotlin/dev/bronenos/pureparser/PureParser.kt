@@ -3,16 +3,22 @@ package dev.bronenos.pureparser
 actual class PureParser actual constructor(
     config: PureParserConfig,
 ) {
+    private val parser = WebParserCore(config)
+    private var destroyed = false
+
     actual fun assign(variable: String, value: String?) {
-        notImplemented()
+        checkHandle()
+        parser.assign(variable, value)
     }
 
     actual fun activate(alias: String, enabled: Boolean) {
-        notImplemented()
+        checkHandle()
+        parser.activate(alias, enabled)
     }
 
     actual fun reset() {
-        notImplemented()
+        checkHandle()
+        parser.reset()
     }
 
     actual fun execute(
@@ -20,7 +26,7 @@ actual class PureParser actual constructor(
         collapseSpaces: Boolean,
         resetOnFinish: Boolean,
     ): String {
-        notImplemented()
+        return executeEx(formula, collapseSpaces, resetOnFinish).output
     }
 
     actual fun executeEx(
@@ -28,8 +34,21 @@ actual class PureParser actual constructor(
         collapseSpaces: Boolean,
         resetOnFinish: Boolean,
     ): PureParserResult {
-        notImplemented()
+        checkHandle()
+        return parser.execute(formula, collapseSpaces, resetOnFinish)
     }
 
-    private fun notImplemented(): Nothing = error("PureParser Web implementation is pending (Phase 5)")
+    internal fun destroyForTest() {
+        destroy()
+    }
+
+    private fun destroy() {
+        if (!destroyed) {
+            destroyed = true
+        }
+    }
+
+    private fun checkHandle() {
+        check(!destroyed) { "PureParser wasm handle is not available" }
+    }
 }

@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Builds PureParser for Web (Emscripten) and installs artifacts into JS/Wasm resources.
+#
+# Maintainer-only: requires emsdk (emcc on PATH or EMSDK env).
+#
+# Usage:
+#   ./web/build_emscripten.sh
+#   EMSDK=~/emsdk ./web/build_emscripten.sh
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+WASM_OUT_DIR="$REPO_ROOT/PureParser/src/wasmJsMain/resources"
+JS_OUT_DIR="$REPO_ROOT/PureParser/src/jsMain/resources"
+
+resolve_emcc() {
+    if command -v emcc >/dev/null 2>&1; then
+        return 0
+    fi
+
+    local emsdk_root="${EMSDK:-$HOME/.emsdk}"
+    if [[ -f "$emsdk_root/emsdk_env.sh" ]]; then
+        # shellcheck disable=SC1090
+        source "$emsdk_root/emsdk_env.sh" >/dev/null 2>&1 || true
+    fi
+
+    if ! command -v emcc >/dev/null 2>&1; then
+        echo "emcc not found. Install emsdk and run: source emsdk_env.sh" >&2
+        exit 1
+    fi
+}
+
+exported_functions='[
+  "_pure_parser_config_set_default",
+  "_pure_parser_init",
+  "_pure_parser_reset",
+  "_pure_parser_destroy",
+  "_pure_parser_assign_var",
+  "_pure_parser_discard_var",
+  "_pure_parser_enable_alias",
+  "_pure_parser_discard_alias",
+  "_pure_parser_execute_ex",
+  "_pure_result_free",
+  "_malloc",
+  "_free"
+]'
+
+resolve_emcc
+
+mkdir -p "$WASM_OUT_DIR" "$JS_OUT_DIR"
+
+echo "Building PureParser wasm with Emscripten..."
+emcc \
+  "$REPO_ROOT/cpp_src/PureScanner.cpp" \
+  "$REPO_ROOT/cpp_src/PureParser.cpp" \
+  "$REPO_ROOT/c_wrapper/pure_parser.cpp" \
+  -I "$REPO_ROOT/cpp_src" \
+  -I "$REPO_ROOT/c_wrapper" \
+  -std=c++17 \
+  -Oz -flto --closure 1 \
+  -s ENVIRONMENT=web \
+  -s FILESYSTEM=0 \
+  -s MODULARIZE=1 \
+  -s EXPORT_NAME=createPureParserModule \
+  -s WASM_ASYNC_COMPILATION=0 \
+  -s EXPORTED_FUNCTIONS="$exported_functions" \
+  -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","stringToUTF8","lengthBytesUTF8","setValue","getValue"]' \
+  -o "$WASM_OUT_DIR/pure_parser.js"
+
+wasm_file="$WASM_OUT_DIR/pure_parser.wasm"
+js_file="$WASM_OUT_DIR/pure_parser.js"
+
+if [[ ! -f "$wasm_file" || ! -f "$js_file" ]]; then
+    echo "Expected output files were not produced." >&2
+    exit 1
+fi
+
+wasm_bytes="$(wc -c < "$wasm_file" | tr -d ' ')"
+js_bytes="$(wc -c < "$js_file" | tr -d ' ')"
+gzip_bytes="$(gzip -c "$wasm_file" | wc -c | tr -d ' ')"
+
+echo "Installed $js_file ($js_bytes bytes)"
+echo "Installed $wasm_file ($wasm_bytes bytes, gzip $gzip_bytes bytes)"
+cp "$js_file" "$JS_OUT_DIR/pure_parser.js"
+cp "$wasm_file" "$JS_OUT_DIR/pure_parser.wasm"
+echo "Copied artifacts to $JS_OUT_DIR"
+
+if (( wasm_bytes > 307200 )); then
+    echo "ERROR: pure_parser.wasm exceeds CI hard limit (300 KB)." >&2
+    exit 1
+fi
+
+if (( wasm_bytes > 256000 )); then
+    echo "WARNING: pure_parser.wasm exceeds target (250 KB)." >&2
+fi
+
+if (( gzip_bytes > 81920 )); then
+    echo "WARNING: gzip exceeds target (80 KB)." >&2
+fi
+
+if (( js_bytes > 30720 )); then
+    echo "WARNING: JS glue exceeds target (30 KB)." >&2
+fi

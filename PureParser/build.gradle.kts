@@ -38,6 +38,10 @@ kotlin {
 
     jvm()
 
+    js {
+        browser()
+    }
+
     wasmJs {
         browser()
     }
@@ -62,6 +66,18 @@ kotlin {
         }
 
         val jvmTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
+
+        val jsTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
+
+        val wasmJsTest by getting {
             dependencies {
                 implementation(kotlin("test"))
             }
@@ -205,6 +221,41 @@ tasks.named<Test>("jvmTest") {
 
 tasks.named("jvmProcessResources") {
     dependsOn(tasks.named("buildJvmNatives"))
+}
+
+val wasmResourcesDir = layout.projectDirectory.dir("src/wasmJsMain/resources")
+
+fun emsdkAvailable(): Boolean {
+    if (System.getenv("EMCC_SKIP") == "1") {
+        return false
+    }
+    val emsdkRoot = System.getenv("EMSDK") ?: "${System.getProperty("user.home")}/.emsdk"
+    val emccFromPath = providers.exec {
+        commandLine("bash", "-lc", "command -v emcc")
+        isIgnoreExitValue = true
+    }.result.get().exitValue == 0
+    return emccFromPath || file("$emsdkRoot/upstream/emscripten/emcc").exists()
+}
+
+tasks.register<Exec>("buildWasm") {
+    group = "build"
+    description = "Rebuild wasm artifacts with Emscripten (maintainer-only; skipped when emsdk is unavailable)"
+
+    onlyIf { emsdkAvailable() }
+
+    workingDir = repoRoot
+    commandLine("bash", repoRoot.resolve("web/build_emscripten.sh").absolutePath)
+
+    inputs.files(
+        file("$repoRoot/cpp_src/PureScanner.cpp"),
+        file("$repoRoot/cpp_src/PureParser.cpp"),
+        file("$repoRoot/c_wrapper/pure_parser.cpp"),
+        file("$repoRoot/web/build_emscripten.sh"),
+    )
+    outputs.files(
+        wasmResourcesDir.file("pure_parser.js"),
+        wasmResourcesDir.file("pure_parser.wasm"),
+    )
 }
 
 if (hostJniLibraryName != null) {
