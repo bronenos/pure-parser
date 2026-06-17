@@ -5,10 +5,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class PureParserWasmTests {
     @Test
-    fun readmeCouponExample() {
+    fun readmeCouponExample() = webTest {
         val parser = PureParser(PureParserConfig.kotlin)
         val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
 
@@ -23,7 +24,7 @@ class PureParserWasmTests {
     }
 
     @Test
-    fun inactiveAliasFrameInMultiFrameBlock() {
+    fun inactiveAliasFrameInMultiFrameBlock() = webTest {
         val parser = PureParser(PureParserConfig.kotlin)
         val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
 
@@ -52,7 +53,7 @@ class PureParserWasmTests {
     }
 
     @Test
-    fun executeExResolveErrorReportsStatusAndOffset() {
+    fun executeExResolveErrorReportsStatusAndOffset() = webTest {
         val parser = PureParser(PureParserConfig.kotlin)
         val result = parser.executeEx("@name", collapseSpaces = true, resetOnFinish = true)
 
@@ -63,7 +64,7 @@ class PureParserWasmTests {
     }
 
     @Test
-    fun resetOnFinishClearsStateForNextExecution() {
+    fun resetOnFinishClearsStateForNextExecution() = webTest {
         val parser = PureParser(PureParserConfig.kotlin)
         val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
 
@@ -73,7 +74,7 @@ class PureParserWasmTests {
     }
 
     @Test
-    fun resetClearsStateForNextExecution() {
+    fun resetClearsStateForNextExecution() = webTest {
         val parser = PureParser(PureParserConfig.kotlin)
         val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
 
@@ -88,7 +89,7 @@ class PureParserWasmTests {
     }
 
     @Test
-    fun createDestroyCycleDoesNotCrash() {
+    fun createDestroyCycleDoesNotCrash() = webTest {
         repeat(100) {
             val parser = PureParser(PureParserConfig.kotlin)
             parser.assign(variable = "name", value = "Ada")
@@ -99,7 +100,7 @@ class PureParserWasmTests {
     }
 
     @Test
-    fun executeExSuccessHasNoErrorOffset() {
+    fun executeExSuccessHasNoErrorOffset() = webTest {
         val parser = PureParser(PureParserConfig.kotlin)
         parser.assign(variable = "name", value = "Stan")
         val result = parser.executeEx("Hello, @name", collapseSpaces = true, resetOnFinish = true)
@@ -108,4 +109,9 @@ class PureParserWasmTests {
         assertEquals("Hello, Stan", result.output)
         assertNull(result.errorOffset)
     }
+}
+
+private fun webTest(block: suspend () -> Unit) = runTest {
+    PureParserWeb.preload()
+    block()
 }

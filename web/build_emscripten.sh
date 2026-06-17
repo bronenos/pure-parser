@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds PureParser for Web (Emscripten) and installs artifacts into JS/Wasm resources.
+# Builds PureParser for Web (Emscripten) and installs artifacts into webMain resources.
 #
 # Maintainer-only: requires emsdk (emcc on PATH or EMSDK env).
 #
@@ -11,8 +11,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-WASM_OUT_DIR="$REPO_ROOT/PureParser/src/wasmJsMain/resources"
-JS_OUT_DIR="$REPO_ROOT/PureParser/src/jsMain/resources"
+WEB_OUT_DIR="$REPO_ROOT/PureParser/src/webMain/resources"
 
 resolve_emcc() {
     if command -v emcc >/dev/null 2>&1; then
@@ -48,7 +47,7 @@ exported_functions='[
 
 resolve_emcc
 
-mkdir -p "$WASM_OUT_DIR" "$JS_OUT_DIR"
+mkdir -p "$WEB_OUT_DIR"
 
 echo "Building PureParser wasm with Emscripten..."
 emcc \
@@ -63,39 +62,47 @@ emcc \
   -s FILESYSTEM=0 \
   -s MODULARIZE=1 \
   -s EXPORT_NAME=createPureParserModule \
+  -s SINGLE_FILE=1 \
   -s WASM_ASYNC_COMPILATION=0 \
   -s EXPORTED_FUNCTIONS="$exported_functions" \
   -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","stringToUTF8","lengthBytesUTF8","setValue","getValue"]' \
-  -o "$WASM_OUT_DIR/pure_parser.js"
+  -o "$WEB_OUT_DIR/pure_parser.js"
 
-wasm_file="$WASM_OUT_DIR/pure_parser.wasm"
-js_file="$WASM_OUT_DIR/pure_parser.js"
+wasm_file="$WEB_OUT_DIR/pure_parser.wasm"
+js_file="$WEB_OUT_DIR/pure_parser.js"
 
-if [[ ! -f "$wasm_file" || ! -f "$js_file" ]]; then
-    echo "Expected output files were not produced." >&2
+if [[ ! -f "$js_file" ]]; then
+    echo "Expected output file was not produced." >&2
     exit 1
 fi
 
-wasm_bytes="$(wc -c < "$wasm_file" | tr -d ' ')"
+if [[ -f "$wasm_file" ]]; then
+  wasm_bytes="$(wc -c < "$wasm_file" | tr -d ' ')"
+  gzip_bytes="$(gzip -c "$wasm_file" | wc -c | tr -d ' ')"
+else
+  wasm_bytes=0
+  gzip_bytes=0
+fi
+
 js_bytes="$(wc -c < "$js_file" | tr -d ' ')"
-gzip_bytes="$(gzip -c "$wasm_file" | wc -c | tr -d ' ')"
 
 echo "Installed $js_file ($js_bytes bytes)"
-echo "Installed $wasm_file ($wasm_bytes bytes, gzip $gzip_bytes bytes)"
-cp "$js_file" "$JS_OUT_DIR/pure_parser.js"
-cp "$wasm_file" "$JS_OUT_DIR/pure_parser.wasm"
-echo "Copied artifacts to $JS_OUT_DIR"
+if [[ -f "$wasm_file" ]]; then
+  echo "Installed $wasm_file ($wasm_bytes bytes, gzip $gzip_bytes bytes)"
+else
+  echo "Embedded wasm in $js_file (SINGLE_FILE build)"
+fi
 
-if (( wasm_bytes > 307200 )); then
+if (( wasm_bytes > 0 && wasm_bytes > 307200 )); then
     echo "ERROR: pure_parser.wasm exceeds CI hard limit (300 KB)." >&2
     exit 1
 fi
 
-if (( wasm_bytes > 256000 )); then
+if (( wasm_bytes > 0 && wasm_bytes > 256000 )); then
     echo "WARNING: pure_parser.wasm exceeds target (250 KB)." >&2
 fi
 
-if (( gzip_bytes > 81920 )); then
+if (( gzip_bytes > 0 && gzip_bytes > 81920 )); then
     echo "WARNING: gzip exceeds target (80 KB)." >&2
 fi
 

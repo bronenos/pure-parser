@@ -3,22 +3,39 @@ package dev.bronenos.pureparser
 actual class PureParser actual constructor(
     config: PureParserConfig,
 ) {
-    private val parser = WebParserCore(config)
+    private var handle: Int = 0
     private var destroyed = false
+
+    init {
+        PureParserWeb.ensureLoaded()
+        handle = PureParserWebRuntime.createParser(config)
+    }
 
     actual fun assign(variable: String, value: String?) {
         checkHandle()
-        parser.assign(variable, value)
+
+        if (value == null) {
+            PureParserWebRuntime.discardVar(handle, variable)
+        }
+        else {
+            PureParserWebRuntime.assignVar(handle, variable, value)
+        }
     }
 
     actual fun activate(alias: String, enabled: Boolean) {
         checkHandle()
-        parser.activate(alias, enabled)
+
+        if (enabled) {
+            PureParserWebRuntime.enableAlias(handle, alias)
+        }
+        else {
+            PureParserWebRuntime.discardAlias(handle, alias)
+        }
     }
 
     actual fun reset() {
         checkHandle()
-        parser.reset()
+        PureParserWebRuntime.reset(handle)
     }
 
     actual fun execute(
@@ -35,7 +52,7 @@ actual class PureParser actual constructor(
         resetOnFinish: Boolean,
     ): PureParserResult {
         checkHandle()
-        return parser.execute(formula, collapseSpaces, resetOnFinish)
+        return PureParserWebRuntime.executeEx(handle, formula, collapseSpaces, resetOnFinish)
     }
 
     internal fun destroyForTest() {
@@ -43,12 +60,14 @@ actual class PureParser actual constructor(
     }
 
     private fun destroy() {
-        if (!destroyed) {
+        if (!destroyed && handle != 0) {
+            PureParserWebRuntime.destroyParser(handle)
+            handle = 0
             destroyed = true
         }
     }
 
     private fun checkHandle() {
-        check(!destroyed) { "PureParser JS handle is not available" }
+        check(!destroyed && handle != 0) { "PureParser web handle is not available" }
     }
 }

@@ -21,7 +21,14 @@ val hostJniLibraryName = when {
 }
 
 kotlin {
-    applyDefaultHierarchyTemplate()
+    applyDefaultHierarchyTemplate {
+        common {
+            group("web") {
+                withJs()
+                withWasmJs()
+            }
+        }
+    }
 
     androidTarget {
         compilations.all {
@@ -43,10 +50,23 @@ kotlin {
     }
 
     wasmJs {
-        browser()
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                    useConfigDirectory(project.projectDir.resolve("karma-wasm"))
+                }
+            }
+        }
     }
 
     sourceSets {
+        val webMain by getting {
+            dependencies {
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
+            }
+        }
+
         val commonTest by getting {
             dependencies {
                 implementation(kotlin("test"))
@@ -74,12 +94,16 @@ kotlin {
         val jsTest by getting {
             dependencies {
                 implementation(kotlin("test"))
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
             }
         }
 
         val wasmJsTest by getting {
             dependencies {
                 implementation(kotlin("test"))
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
+                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
             }
         }
     }
@@ -223,7 +247,8 @@ tasks.named("jvmProcessResources") {
     dependsOn(tasks.named("buildJvmNatives"))
 }
 
-val wasmResourcesDir = layout.projectDirectory.dir("src/wasmJsMain/resources")
+val webResourcesDir = layout.projectDirectory.dir("src/webMain/resources")
+val wasmJsBrowserTestResourcesDir = layout.buildDirectory.dir("compileSync/wasmJs/test/testDevelopmentExecutable/kotlin")
 
 fun emsdkAvailable(): Boolean {
     if (System.getenv("EMCC_SKIP") == "1") {
@@ -253,9 +278,25 @@ tasks.register<Exec>("buildWasm") {
         file("$repoRoot/web/build_emscripten.sh"),
     )
     outputs.files(
-        wasmResourcesDir.file("pure_parser.js"),
-        wasmResourcesDir.file("pure_parser.wasm"),
+        webResourcesDir.file("pure_parser.js"),
+        webResourcesDir.file("pure_parser.wasm"),
     )
+}
+
+val syncWasmJsBrowserTestResources = tasks.register<Sync>("syncWasmJsBrowserTestResources") {
+    dependsOn(
+        tasks.named("wasmJsProcessResources"),
+        tasks.named("wasmJsTestTestDevelopmentExecutableCompileSync"),
+    )
+
+    from(layout.buildDirectory.dir("processedResources/wasmJs/main")) {
+        include("pure_parser*")
+    }
+    into(wasmJsBrowserTestResourcesDir)
+}
+
+tasks.named("wasmJsBrowserTest") {
+    dependsOn(syncWasmJsBrowserTestResources)
 }
 
 if (hostJniLibraryName != null) {
