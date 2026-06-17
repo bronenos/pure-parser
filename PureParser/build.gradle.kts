@@ -1,9 +1,33 @@
 plugins {
+    kotlin("multiplatform")
     id("com.android.library")
 }
 
+kotlin {
+    applyDefaultHierarchyTemplate()
+
+    androidTarget {
+        compilations.all {
+            compileTaskProvider.configure {
+                compilerOptions {
+                    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+                }
+            }
+        }
+    }
+
+    iosArm64()
+    iosSimulatorArm64()
+
+    jvm()
+
+    wasmJs {
+        browser()
+    }
+}
+
 android {
-    namespace = "pureparser"
+    namespace = "dev.bronenos.pureparser"
     compileSdk = 35
 
     defaultConfig {
