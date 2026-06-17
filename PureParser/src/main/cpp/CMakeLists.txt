@@ -10,6 +10,7 @@ add_library(
     ${PURE_PARSER_ROOT}/cpp_src/PureScanner.cpp
     ${PURE_PARSER_ROOT}/cpp_src/PureParser.cpp
     ${PURE_PARSER_ROOT}/c_wrapper/pure_parser.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/../../androidMain/cpp/pure_parser_jni.cpp
 )
 
 target_include_directories(

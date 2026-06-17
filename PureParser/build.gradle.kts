@@ -3,6 +3,16 @@ plugins {
     id("com.android.library")
 }
 
+import org.gradle.internal.os.OperatingSystem
+
+val repoRoot = rootProject.projectDir
+val hostJniOutputDir = layout.buildDirectory.dir("host-jni")
+val hostJniLibraryName = when {
+    OperatingSystem.current().isMacOsX -> "libpure_parser.dylib"
+    OperatingSystem.current().isLinux -> "libpure_parser.so"
+    else -> null
+}
+
 kotlin {
     applyDefaultHierarchyTemplate()
 
@@ -23,6 +33,20 @@ kotlin {
 
     wasmJs {
         browser()
+    }
+
+    sourceSets {
+        val commonTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
+
+        val androidUnitTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 }
 
@@ -60,6 +84,61 @@ android {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
             version = "3.22.1"
+        }
+    }
+}
+
+if (hostJniLibraryName != null) {
+    val buildHostJniForUnitTests = tasks.register<Exec>("buildHostJniForUnitTests") {
+        val outputFile = hostJniOutputDir.get().asFile.resolve(hostJniLibraryName)
+        inputs.files(
+            file("$repoRoot/cpp_src/PureScanner.cpp"),
+            file("$repoRoot/cpp_src/PureParser.cpp"),
+            file("$repoRoot/c_wrapper/pure_parser.cpp"),
+            file("src/androidMain/cpp/pure_parser_jni.cpp"),
+        )
+        outputs.file(outputFile)
+
+        doFirst {
+            hostJniOutputDir.get().asFile.mkdirs()
+        }
+
+        val javaHome = System.getenv("JAVA_HOME")?.let(::File)
+            ?: File(System.getProperty("java.home"))
+        val jniInclude = javaHome.resolve("include")
+        val jniPlatformInclude = when {
+            OperatingSystem.current().isMacOsX -> jniInclude.resolve("darwin")
+            OperatingSystem.current().isLinux -> jniInclude.resolve("linux")
+            else -> error("Unsupported host OS for JNI unit tests")
+        }
+
+        commandLine(
+            "clang++",
+            "-shared",
+            "-std=c++17",
+            "-fPIC",
+            "-O2",
+            "-I",
+            repoRoot.resolve("cpp_src").absolutePath,
+            "-I",
+            repoRoot.resolve("c_wrapper").absolutePath,
+            "-I",
+            jniInclude.absolutePath,
+            "-I",
+            jniPlatformInclude.absolutePath,
+            repoRoot.resolve("cpp_src/PureScanner.cpp").absolutePath,
+            repoRoot.resolve("cpp_src/PureParser.cpp").absolutePath,
+            repoRoot.resolve("c_wrapper/pure_parser.cpp").absolutePath,
+            layout.projectDirectory.file("src/androidMain/cpp/pure_parser_jni.cpp").asFile.absolutePath,
+            "-o",
+            outputFile.absolutePath,
+        )
+    }
+
+    afterEvaluate {
+        tasks.named<Test>("testDebugUnitTest") {
+            dependsOn(buildHostJniForUnitTests)
+            systemProperty("java.library.path", hostJniOutputDir.get().asFile.absolutePath)
         }
     }
 }
