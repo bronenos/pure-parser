@@ -7,8 +7,10 @@ xcuserdata/
 # Android / Gradle
 /.gradle
 /local.properties
-/.cxx
+**/.cxx/
 /pureparser/build
+
+.idea
 
 .cursor/
 
