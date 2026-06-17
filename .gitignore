@@ -1,7 +1,14 @@
 .DS_Store
 /.build
+/build
 /Packages
 xcuserdata/
+
+# Android / Gradle
+/.gradle
+/local.properties
+/.cxx
+/pureparser/build
 
 .cursor/
 
