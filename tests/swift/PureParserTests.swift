@@ -123,6 +123,22 @@ final class PureParserTests: XCTestCase {
         )
     }
 
+    func testReadmeCouponAliases() {
+        let parser = PureParser()
+        let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]"
+
+        XCTAssertEqual(parser.execute(formula, collapseSpaces: true, resetOnFinish: true), "You have")
+
+        parser.activate(alias: "none", true)
+        XCTAssertEqual(parser.execute(formula, collapseSpaces: true, resetOnFinish: true), "You have no coupons")
+
+        parser.activate(alias: "one", true)
+        XCTAssertEqual(parser.execute(formula, collapseSpaces: true, resetOnFinish: true), "You have one coupon")
+
+        parser.assign(variable: "number", value: "12")
+        XCTAssertEqual(parser.execute(formula, collapseSpaces: true, resetOnFinish: true), "You have 12 coupons")
+    }
+
     func testReset() {
         let parser = PureParser()
         parser.assign(variable: "x", value: "1")
@@ -153,6 +169,7 @@ extension PureParserTests {
         ("testDigitFirstNotVariable", testDigitFirstNotVariable),
         ("testCustomTokens", testCustomTokens),
         ("testEscapeToken", testEscapeToken),
+        ("testReadmeCouponAliases", testReadmeCouponAliases),
         ("testReset", testReset),
     ]
 }

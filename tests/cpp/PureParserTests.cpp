@@ -124,6 +124,18 @@ void run_edge_cases() {
     }
     {
         PureParser parser;
+        const std::string formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
+        parser.enableAlias("one");
+        expect_eq(parser.execute(formula, true, true), "You have one coupon", "readme_alias_one");
+    }
+    {
+        PureParser parser;
+        const std::string formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
+        parser.assignVariable("number", "12");
+        expect_eq(parser.execute(formula, true, true), "You have 12 coupons", "readme_variable_number");
+    }
+    {
+        PureParser parser;
         parser.assignVariable("number", "12");
         expect_eq(parser.execute("You have $number coupons", true, true), "You have 12 coupons", "variable_plural");
     }
@@ -204,7 +216,7 @@ void run_edge_cases() {
         PureParser parser;
         parser.enableAlias("x");
         parser.disableAlias("x");
-        expect_eq(parser.execute("$[:x: yes ## no]", true, true), "", "discarded_alias");
+        expect_eq(parser.execute("$[:x: yes ## no]", true, true), "no", "discarded_alias");
     }
     {
         PureParser parser;

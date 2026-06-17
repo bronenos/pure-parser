@@ -9,9 +9,8 @@ import kotlin.test.assertTrue
 class PureParserAndroidTests {
     @Test
     fun readmeCouponExample() {
-        val parser = PureParser()
-        val formula =
-            "You have $[:one: one coupon] $[:expiring: expiring on ${'$'}date]"
+        val parser = PureParser(PureParserConfig.kotlin)
+        val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
 
         parser.activate(alias = "one", enabled = true)
         parser.activate(alias = "expiring", enabled = true)
@@ -25,9 +24,8 @@ class PureParserAndroidTests {
 
     @Test
     fun inactiveAliasFrameInMultiFrameBlock() {
-        val parser = PureParser()
-        val formula =
-            "You have $[:none: no coupons ## :one: one coupon ## ${'$'}number coupons]"
+        val parser = PureParser(PureParserConfig.kotlin)
+        val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
 
         assertEquals(
             "You have",
@@ -39,12 +37,24 @@ class PureParserAndroidTests {
             "You have no coupons",
             parser.execute(formula, collapseSpaces = true, resetOnFinish = true),
         )
+
+        parser.activate(alias = "one", enabled = true)
+        assertEquals(
+            "You have one coupon",
+            parser.execute(formula, collapseSpaces = true, resetOnFinish = true),
+        )
+
+        parser.assign(variable = "number", value = "12")
+        assertEquals(
+            "You have 12 coupons",
+            parser.execute(formula, collapseSpaces = true, resetOnFinish = true),
+        )
     }
 
     @Test
     fun executeExResolveErrorReportsStatusAndOffset() {
-        val parser = PureParser()
-        val result = parser.executeEx("${'$'}name", collapseSpaces = true, resetOnFinish = true)
+        val parser = PureParser(PureParserConfig.kotlin)
+        val result = parser.executeEx("@name", collapseSpaces = true, resetOnFinish = true)
 
         assertEquals(PureParserStatus.ResolveError, result.status)
         assertEquals("", result.output)
@@ -54,8 +64,8 @@ class PureParserAndroidTests {
 
     @Test
     fun resetOnFinishClearsStateForNextExecution() {
-        val parser = PureParser()
-        val formula = "You have $[:one: one coupon]"
+        val parser = PureParser(PureParserConfig.kotlin)
+        val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
 
         parser.activate(alias = "one", enabled = true)
         assertEquals("You have one coupon", parser.execute(formula, resetOnFinish = true))
@@ -64,8 +74,8 @@ class PureParserAndroidTests {
 
     @Test
     fun resetClearsStateForNextExecution() {
-        val parser = PureParser()
-        val formula = "You have $[:one: one coupon]"
+        val parser = PureParser(PureParserConfig.kotlin)
+        val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
 
         parser.activate(alias = "one", enabled = true)
         assertEquals(
@@ -80,9 +90,9 @@ class PureParserAndroidTests {
     @Test
     fun createDestroyCycleDoesNotCrash() {
         repeat(100) {
-            val parser = PureParser()
+            val parser = PureParser(PureParserConfig.kotlin)
             parser.assign(variable = "name", value = "Ada")
-            val result = parser.executeEx("Hello, ${'$'}name", collapseSpaces = true, resetOnFinish = true)
+            val result = parser.executeEx("Hello, @name", collapseSpaces = true, resetOnFinish = true)
             assertEquals(PureParserStatus.Success, result.status)
             parser.destroyForTest()
         }
@@ -90,9 +100,9 @@ class PureParserAndroidTests {
 
     @Test
     fun executeExSuccessHasNoErrorOffset() {
-        val parser = PureParser()
+        val parser = PureParser(PureParserConfig.kotlin)
         parser.assign(variable = "name", value = "Stan")
-        val result = parser.executeEx("Hello, ${'$'}name", collapseSpaces = true, resetOnFinish = true)
+        val result = parser.executeEx("Hello, @name", collapseSpaces = true, resetOnFinish = true)
 
         assertEquals(PureParserStatus.Success, result.status)
         assertEquals("Hello, Stan", result.output)

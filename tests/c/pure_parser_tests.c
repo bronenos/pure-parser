@@ -234,6 +234,38 @@ static void test_execute_empty_output_ownership(void) {
     pure_parser_destroy(&parser);
 }
 
+static void test_readme_coupon_aliases(void) {
+    pure_parser_config_t config;
+    pure_parser_config_set_default(&config);
+
+    pure_parser_t parser;
+    pure_parser_init(&parser, &config);
+
+    const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
+
+    char *output = NULL;
+    pure_parser_execute(&parser, formula, true, true, &output, NULL);
+    expect_eq(output, "You have", "readme_inactive_aliases");
+    pure_parser_free_output(output);
+
+    pure_parser_enable_alias(&parser, "none");
+    pure_parser_execute(&parser, formula, true, true, &output, NULL);
+    expect_eq(output, "You have no coupons", "readme_alias_none");
+    pure_parser_free_output(output);
+
+    pure_parser_enable_alias(&parser, "one");
+    pure_parser_execute(&parser, formula, true, true, &output, NULL);
+    expect_eq(output, "You have one coupon", "readme_alias_one");
+    pure_parser_free_output(output);
+
+    pure_parser_assign_var(&parser, "number", "12");
+    pure_parser_execute(&parser, formula, true, true, &output, NULL);
+    expect_eq(output, "You have 12 coupons", "readme_variable_number");
+    pure_parser_free_output(output);
+
+    pure_parser_destroy(&parser);
+}
+
 int main(void) {
     test_execute_and_free();
     test_execute_ex_success();
@@ -247,6 +279,7 @@ int main(void) {
     test_digit_first_not_variable();
     test_escape_ignores_non_dsl();
     test_execute_empty_output_ownership();
+    test_readme_coupon_aliases();
 
     if (failures == 0) {
         printf("== All C tests passed OK ==\n");

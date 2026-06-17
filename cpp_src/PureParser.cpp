@@ -157,7 +157,7 @@ std::optional<PureElement> PureParser::recognizeFrame(const std::string &input, 
             if (scanner.detectAndSlice(_config.alias_token)) {
                 // (2) Closing alias token finalizes the alias name.
                 alias_name = scanner.last_slice;
-                *scanned_len += scanner.last_slice.length();
+                *scanned_len += scanner.last_slice.length() + _config.alias_token.length();
             }
             else {
                 scanner.lookBy(1);
@@ -170,7 +170,7 @@ std::optional<PureElement> PureParser::recognizeFrame(const std::string &input, 
                 // Use an empty string (not null) to mark alias-name scanning in progress.
                 alias_name = std::string();
                 children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
-                *scanned_len += scanner.last_slice.length();
+                *scanned_len += scanner.last_slice.length() + _config.alias_token.length();
             }
             else if (scanner.matchesAtCursor(_config.element_token)) {
                 // Escaped element token is literal text, not the start of a variable/block.
@@ -205,7 +205,7 @@ std::optional<PureElement> PureParser::recognizeFrame(const std::string &input, 
                 // (3) Separator token: finalize and return the frame.
                 const std::string payload = alias_name.value_or(std::string());
                 children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
-                *scanned_len += scanner.last_slice.length();
+                *scanned_len += scanner.last_slice.length() + _config.separator_token.length();
 
                 return PureElement(PureElementTypeFrame, payload, children_elements, base_offset);
             }
@@ -270,19 +270,15 @@ std::optional<PureElement> PureParser::recognizeBlockElement(const std::string &
     // Scan frames separated by the separator token.
     while (scanner.canContinue()) {
         size_t frame_len = 0;
-        std::optional<PureElement> frame = recognizeFrame(scanner.input, &frame_len, base_offset + scanner.position());
+        std::optional<PureElement> frame = recognizeFrame(scanner.remainingFromCursor(), &frame_len, base_offset + scanner.position());
 
         if (frame.has_value() && frame_len > 0) {
             block_frames.push_back(*frame);
             scanner.skipBy(frame_len);
-        }
-        else if (scanner.canContinue()) {
-            break;
-        }
 
-        // Skip the separator and continue with the next frame, or stop at block end.
-        if (scanner.detectAndSlice(_config.separator_token)) {
-            continue;
+            while (scanner.canContinue() && scanner.detectWithCallback(is_space)) {
+                scanner.skipBy(1);
+            }
         }
         else {
             break;
