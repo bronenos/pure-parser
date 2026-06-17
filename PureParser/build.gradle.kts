@@ -4,8 +4,15 @@ plugins {
 }
 
 import org.gradle.internal.os.OperatingSystem
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import org.jetbrains.kotlin.konan.target.Family
 
 val repoRoot = rootProject.projectDir
+val nativeCppSources = listOf(
+    repoRoot.resolve("cpp_src/PureScanner.cpp"),
+    repoRoot.resolve("cpp_src/PureParser.cpp"),
+    repoRoot.resolve("c_wrapper/pure_parser.cpp"),
+)
 val hostJniOutputDir = layout.buildDirectory.dir("host-jni")
 val hostJniLibraryName = when {
     OperatingSystem.current().isMacOsX -> "libpure_parser.dylib"
@@ -45,6 +52,84 @@ kotlin {
         val androidUnitTest by getting {
             dependencies {
                 implementation(kotlin("test"))
+            }
+        }
+
+        val iosTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
+    }
+
+    targets.withType<KotlinNativeTarget>().matching { it.konanTarget.family == Family.IOS }.configureEach {
+        val targetName = name
+        val sdk = when (targetName) {
+            "iosArm64" -> "iphoneos"
+            "iosSimulatorArm64" -> "iphonesimulator"
+            else -> error("Unsupported iOS target: $targetName")
+        }
+        val minVersionFlag = when (sdk) {
+            "iphoneos" -> "-miphoneos-version-min=12.0"
+            "iphonesimulator" -> "-mios-simulator-version-min=12.0"
+            else -> error("Unsupported iOS SDK: $sdk")
+        }
+        val nativeLibDir = layout.buildDirectory.dir("ios-native/$targetName")
+        val nativeLibFile = nativeLibDir.map { it.file("libpure_parser.a") }
+        val nativeLibTaskName = "build${targetName.replaceFirstChar { char -> char.uppercase() }}NativeLib"
+
+        val buildNativeLib = tasks.register<Exec>(nativeLibTaskName) {
+            group = "build"
+            inputs.files(nativeCppSources)
+            outputs.file(nativeLibFile)
+
+            doFirst {
+                val outDir = nativeLibDir.get().asFile
+                outDir.mkdirs()
+                outDir.resolve("obj").mkdirs()
+            }
+
+            val outPath = nativeLibDir.get().asFile.absolutePath
+            val objPath = "$outPath/obj"
+            val includeCpp = repoRoot.resolve("cpp_src").absolutePath
+            val includeC = repoRoot.resolve("c_wrapper").absolutePath
+            val compileCommands = nativeCppSources.joinToString("\n") { source ->
+                val objectName = source.nameWithoutExtension + ".o"
+                """
+                xcrun --sdk $sdk clang++ -arch arm64 -isysroot "$(xcrun --sdk $sdk --show-sdk-path)" $minVersionFlag -std=c++17 -O2 \
+                  -I "$includeCpp" -I "$includeC" -c "${source.absolutePath}" -o "$objPath/$objectName"
+                """.trimIndent()
+            }
+
+            commandLine(
+                "bash",
+                "-c",
+                """
+                set -euo pipefail
+                $compileCommands
+                xcrun ar rcs "$outPath/libpure_parser.a" $objPath/*.o
+                """.trimIndent(),
+            )
+        }
+
+        compilations.getByName("main") {
+            compileTaskProvider.configure {
+                dependsOn(buildNativeLib)
+            }
+
+            cinterops {
+                val pureParser by creating {
+                    defFile(project.file("src/nativeInterop/cinterop/pure_parser.def"))
+                    packageName("dev.bronenos.pureparser.cinterop")
+                    includeDirs(repoRoot.resolve("c_wrapper"))
+                    extraOpts("-libraryPath", nativeLibDir.get().asFile.absolutePath)
+                }
+            }
+        }
+
+        compilations.configureEach {
+            compileTaskProvider.configure {
+                dependsOn(buildNativeLib)
             }
         }
     }
