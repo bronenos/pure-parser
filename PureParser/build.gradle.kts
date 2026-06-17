@@ -60,6 +60,12 @@ kotlin {
                 implementation(kotlin("test"))
             }
         }
+
+        val jvmTest by getting {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 
     targets.withType<KotlinNativeTarget>().matching { it.konanTarget.family == Family.IOS }.configureEach {
@@ -171,6 +177,34 @@ android {
             version = "3.22.1"
         }
     }
+}
+
+val jvmNativesResourcesDir = layout.projectDirectory.dir("src/jvmMain/resources/natives")
+
+tasks.register<Exec>("buildJvmNatives") {
+    group = "build"
+    description = "Build JVM JNI libraries and install them into jvmMain/resources/natives/"
+
+    workingDir = repoRoot
+    commandLine("bash", repoRoot.resolve("jvm/build_natives.sh").absolutePath)
+
+    inputs.files(
+        file("$repoRoot/cpp_src/PureScanner.cpp"),
+        file("$repoRoot/cpp_src/PureParser.cpp"),
+        file("$repoRoot/c_wrapper/pure_parser.cpp"),
+        file("src/androidMain/cpp/pure_parser_jni.cpp"),
+        file("$repoRoot/jvm/CMakeLists.txt"),
+        file("$repoRoot/jvm/build_natives.sh"),
+    )
+    outputs.dir(jvmNativesResourcesDir)
+}
+
+tasks.named<Test>("jvmTest") {
+    dependsOn(tasks.named("buildJvmNatives"))
+}
+
+tasks.named("jvmProcessResources") {
+    dependsOn(tasks.named("buildJvmNatives"))
 }
 
 if (hostJniLibraryName != null) {

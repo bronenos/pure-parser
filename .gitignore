@@ -9,6 +9,7 @@ xcuserdata/
 /local.properties
 **/.cxx/
 /PureParser/build
+/jvm/build
 
 .idea
 
