@@ -1,7 +1,7 @@
 ## What is PureParser
 
 [![Platform](https://img.shields.io/cocoapods/p/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
-[![Build Status](https://travis-ci.org/JivoChat/PureParser.svg?branch=master)](https://travis-ci.org/JivoChat/PureParser)
+[![Build Status](https://travis-ci.org/bronenos/pure-parser.svg?branch=master)](https://travis-ci.org/bronenos/pure-parser)
 [![Version](https://img.shields.io/cocoapods/v/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
 [![License](https://img.shields.io/cocoapods/l/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
 
@@ -14,8 +14,8 @@ PureParser allows putting the basic logic into strings themselves to control the
 ### C++ static library
 
 ```
-git clone https://github.com/JivoChat/PureParser.git
-cd PureParser
+git clone https://github.com/bronenos/pure-parser.git
+cd pure-parser
 make cpp_lib
 ```
 
@@ -24,8 +24,8 @@ After that, please check the `build` folder for `PureParser.a` and `PureParser.h
 ### C static library
 
 ```
-git clone https://github.com/JivoChat/PureParser.git
-cd PureParser
+git clone https://github.com/bronenos/pure-parser.git
+cd pure-parser
 make c_lib
 ```
 
@@ -34,7 +34,7 @@ After that, please check the `build` folder for `pure_parser.a` and `pure_parser
 ### Swift Package Manager
 
 ```
-https://github.com/JivoChat/PureParser.git
+https://github.com/bronenos/pure-parser.git
 ```
 
 ### Cocoapods
@@ -198,7 +198,7 @@ parser.execute(formula, true, true);
 
 ## Author and License
 
-JivoSite Inc. <info@jivochat.com>, 2019.
+bronenos <stan@potemkin.me>, 2019.
 
 PureParser is available under the MIT license.  
 See the LICENSE file for more info.
