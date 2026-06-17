@@ -12,14 +12,28 @@ import Foundation
 import PureParserC
 #endif
 
-public protocol IPureParser: class {
+public enum PureParserStatus {
+    case success
+    case parseError
+    case resolveError
+    case invalidInput
+}
+
+public struct PureParserResult {
+    public let status: PureParserStatus
+    public let output: String
+    public let errorOffset: Int?
+}
+
+public protocol IPureParser: AnyObject {
     func assign(variable name: String, value: String?)
     func activate(alias: String, _ rule: Bool)
     func execute(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String
+    func executeEx(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> PureParserResult
 }
 
 @objc(PureParser) public final class PureParser: NSObject, IPureParser {
-    private var config = pure_config_t()
+    private var config = pure_parser_config_t()
     private var parser = pure_parser_t()
     
     public override init() {
@@ -51,15 +65,36 @@ public protocol IPureParser: class {
     }
     
     @objc(execute:collapseSpaces:resetOnFinish:) public func execute(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> String {
-        var result: UnsafeMutablePointer<Int8>?
-        var result_len = UInt(0)
-        pure_parser_execute(&parser, formula, collapseSpaces, resetOnFinish, &result, &result_len)
-        
-        if let result = result, result_len > 0 {
-            return String(bytesNoCopy: result, length: Int(result_len), encoding: .utf8, freeWhenDone: true) ?? String()
+        executeEx(formula, collapseSpaces: collapseSpaces, resetOnFinish: resetOnFinish).output
+    }
+
+    public func executeEx(_ formula: String, collapseSpaces: Bool, resetOnFinish: Bool) -> PureParserResult {
+        var result = pure_result_t()
+        pure_parser_execute_ex(&parser, formula, collapseSpaces, resetOnFinish, &result)
+        defer { pure_result_free(&result) }
+
+        let output: String
+        if let buffer = result.output, result.output_len > 0 {
+            output = String(bytesNoCopy: buffer, length: Int(result.output_len), encoding: .utf8, freeWhenDone: false) ?? String()
         }
         else {
-            return String()
+            output = String()
+        }
+
+        let status = PureParserStatus(cStatus: result.status)
+        let hasOffset = status == .parseError || status == .resolveError
+        let errorOffset = hasOffset ? Int(result.error_offset) : nil
+        return PureParserResult(status: status, output: output, errorOffset: errorOffset)
+    }
+}
+
+private extension PureParserStatus {
+    init(cStatus: pure_parser_status_t) {
+        switch cStatus {
+        case PURE_PARSER_STATUS_SUCCESS: self = .success
+        case PURE_PARSER_STATUS_ERR_PARSE: self = .parseError
+        case PURE_PARSER_STATUS_ERR_RESOLVE: self = .resolveError
+        default: self = .invalidInput
         }
     }
 }

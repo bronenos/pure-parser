@@ -11,8 +11,8 @@
 
 #include <string>
 #include <list>
-#include <optional>
-#include <variant>
+#include <utility>
+#include <cstddef>
 
 enum PureElementType {
     /// `payload` is the alias name;
@@ -37,17 +37,25 @@ struct PureElement {
     std::string payload;
     std::list<PureElement> children;
 
-    PureElement(PureElementType type, std::string payload = std::string(), std::list<PureElement> children = {}) {
-        this->type = type;
-        this->payload = payload;
-        this->children = children;
-    }
+    /// Absolute offset of this element within the original formula.
+    /// Used for best-effort resolve-error diagnostics.
+    size_t offset;
 
-    PureElement(const PureElement &other) {
-        this->type = other.type;
-        this->payload = other.payload;
-        this->children = other.children;
-    }
+    PureElement(
+        PureElementType type,
+        std::string payload = std::string(),
+        std::list<PureElement> children = {},
+        size_t offset = 0
+    )
+    : type(type)
+    , payload(std::move(payload))
+    , children(std::move(children))
+    , offset(offset) {}
+
+    PureElement(const PureElement &other) = default;
+    PureElement(PureElement &&other) noexcept = default;
+    PureElement &operator=(const PureElement &other) = default;
+    PureElement &operator=(PureElement &&other) noexcept = default;
 };
 
 #endif /* PureElement_hpp */

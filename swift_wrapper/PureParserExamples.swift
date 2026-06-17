@@ -129,7 +129,7 @@ fileprivate func deepPrint(name: String, meta: Meta) {
     print("> Formula: \"\(meta.formula)\"")
     meta.variables.forEach { variable in print("> Assign variable \"\(variable.key)\" = \"\(variable.value)\"") }
     meta.aliases.forEach { alias in print("> Enable alias \"\(alias)\"") }
-    print("> Output: \"\(meta.formula)\"")
+    print("> Output: \"\(meta.output)\"")
     
     if meta.hasPassed {
         print("[OK]")

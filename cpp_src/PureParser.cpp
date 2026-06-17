@@ -8,10 +8,10 @@
 
 #include "PureParser.hpp"
 #include "PureScanner.hpp"
-#include <regex>
-#include <iostream>
-#include <optional>
+#include <algorithm>
+#include <cctype>
 #include <list>
+#include <optional>
 
 const char * const kPureParserDefaultElementToken = "$";
 const char * const kPureParserDefaultBlockOpenerToken = "[";
@@ -20,209 +20,270 @@ const char * const kPureParserDefaultSeparatorToken = "##";
 const char * const kPureParserDefaultAliasToken = ":";
 
 static bool is_space(char symbol);
+static bool is_punctuation(char symbol);
 
-PureParser::PureParser(PureConfig config) {
-    this->_config = config;
-}
+PureParser::PureParser(PureConfig config)
+    : _config(std::move(config)) {}
 
 void PureParser::reset() {
     _assigned_variables.clear();
     _enabled_aliases.clear();
 }
 
-void PureParser::assignVariable(std::string name, std::string value) {
+void PureParser::assignVariable(const std::string &name, const std::string &value) {
     _assigned_variables.insert_or_assign(name, value);
 }
 
-void PureParser::discardVariable(std::string name) {
+void PureParser::discardVariable(const std::string &name) {
     _assigned_variables.erase(name);
 }
 
-void PureParser::enableAlias(std::string name) {
+void PureParser::enableAlias(const std::string &name) {
     _enabled_aliases.insert(name);
 }
 
-void PureParser::disableAlias(std::string name) {
+void PureParser::disableAlias(const std::string &name) {
     _enabled_aliases.erase(name);
 }
 
-std::string PureParser::execute(std::string formula, bool collapse_spaces, bool reset_on_finish) {
-    // Parse the entire formula like a root frame into a tree
+std::string PureParser::execute(const std::string &formula, bool collapse_spaces, bool reset_on_finish) {
+    return executeEx(formula, collapse_spaces, reset_on_finish).output;
+}
+
+PureResult PureParser::executeEx(const std::string &formula, bool collapse_spaces, bool reset_on_finish) {
+    return executeInternal(formula, collapse_spaces, reset_on_finish);
+}
+
+PureResult PureParser::executeInternal(const std::string &formula, bool collapse_spaces, bool reset_on_finish) {
+    // Parse the entire formula as a root frame.
     size_t frame_len = 0;
-    const std::optional<PureElement> frame = recognizeFrame(formula, &frame_len);
+    const std::optional<PureElement> frame = recognizeFrame(formula, &frame_len, 0);
 
-    // Resolve the tree into the output,
-    // or use empty string if something went wrong
-    std::string result = frame.has_value()
-        ? resolveFrame(*frame).value_or(std::string())
-        : std::string();
+    PureResult result;
+    if (!frame.has_value()) {
+        result.status = PureParserStatus::ParseError;
+        result.output.clear();
+        result.error_offset = 0;
+    }
+    else {
+        // Resolve the parse tree into output, or report a resolve error.
+        const std::optional<std::string> resolved = resolveFrame(*frame);
+        if (!resolved.has_value()) {
+            result.status = PureParserStatus::ResolveError;
+            result.output.clear();
+            result.error_offset = locateResolveError(*frame);
+        }
+        else {
+            result.status = PureParserStatus::Success;
+            result.output = collapse_spaces ? removeExtraSpaces(*resolved) : *resolved;
+            result.error_offset = 0;
+        }
+    }
 
-    // Whether we should discard all variables and alises
-    // right after the formula was executed; in preparing for next execution
+    // Optionally clear variables and aliases after execution.
     if (reset_on_finish) {
         reset();
     }
 
-    // Whether we should remove all extra spaces from the output
-    if (collapse_spaces) {
-        return removeExtraSpaces(result);
+    return result;
+}
+
+bool PureParser::consumeEscapeIfNeeded(PureScanner &scanner) {
+    // Escaping is disabled unless an escape token is configured.
+    if (_config.escape_token.empty()) {
+        return false;
+    }
+
+    if (!scanner.matchesAtCursor(_config.escape_token)) {
+        return false;
+    }
+
+    const std::string remaining = scanner.remainingFromCursor();
+    const std::string after_escape = remaining.substr(_config.escape_token.length());
+
+    const std::string dsl_tokens[] = {
+        _config.separator_token,
+        _config.element_token,
+        _config.block_opener_token,
+        _config.block_closer_token,
+        _config.alias_token
+    };
+
+    std::string matched_token;
+    for (const auto &token : dsl_tokens) {
+        if (token.empty()) {
+            continue;
+        }
+
+        if (after_escape.compare(0, token.length(), token) == 0 && token.length() > matched_token.length()) {
+            matched_token = token;
+        }
+    }
+
+    if (matched_token.empty()) {
+        return false;
     }
     else {
-        return result;
+        return scanner.consumeEscapePlusToken(_config.escape_token, matched_token);
     }
 }
 
-std::optional<PureElement> PureParser::recognizeFrame(std::string input, size_t *scanned_len) {
-    PureScanner scanner(input);
+std::optional<PureElement> PureParser::recognizeFrame(const std::string &input, size_t *scanned_len, size_t base_offset) {
+    PureScanner scanner(input, _config.escape_token);
     std::list<PureElement> children_elements;
     std::optional<std::string> alias_name;
     bool any_symbol_scanned = false;
-    
-    // The main scanning loop with some details below:
+
     *scanned_len = 0;
+
+    // Main scanning loop (see branches below):
     while (scanner.canContinue()) {
-        // If scanner currently scans the alias,
-        // which means the `alias_name` is defined as empty string
-        if (alias_name.has_value() && alias_name->length() == 0) {
-            // (2) If scanner points the alias token again,
-            // it means we have just parsed the alias name
+        // Emit an escaped literal DSL token as plain text.
+        if (consumeEscapeIfNeeded(scanner)) {
+            if (!scanner.pending_prefix.empty()) {
+                children_elements.emplace_back(PureElementTypeSlice, scanner.pending_prefix);
+                *scanned_len += scanner.pending_prefix.length();
+                scanner.pending_prefix.clear();
+            }
+
+            children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
+            *scanned_len += _config.escape_token.length() + scanner.last_slice.length();
+
+            continue;
+        }
+
+        if (alias_name.has_value() && alias_name->empty()) {
+            // (1) While the alias name is incomplete, advance one character at a time.
             if (scanner.detectAndSlice(_config.alias_token)) {
-                // Save the already captured alias name
+                // (2) Closing alias token finalizes the alias name.
                 alias_name = scanner.last_slice;
                 *scanned_len += scanner.last_slice.length();
             }
-            // (1) Otherwise, just step forward;
-            // in waiting for alias would be entirely captured
             else {
                 scanner.lookBy(1);
                 continue;
             }
         }
         else {
-            // (0) If scanner points to alias token at first time,
-            // and no alias or any elements were prevously captured
+            // (0) Leading alias token starts alias-name capture.
             if (not alias_name.has_value() && children_elements.empty() && not any_symbol_scanned && scanner.detectAndSlice(_config.alias_token)) {
-                // Indicate the `alias_name` as empty string instead of being `null`
-                // to detect that we have started the alias name scanning
+                // Use an empty string (not null) to mark alias-name scanning in progress.
                 alias_name = std::string();
-                
-                // Add the already captured slice into children elements
                 children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
                 *scanned_len += scanner.last_slice.length();
             }
-            // (2) Is scanner points to element token,
-            // this should be captured into children elements
-            else if (scanner.detectAndSlice(_config.element_token)) {
-                // Add the already captured slice into children elements
-                children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
-                *scanned_len += scanner.last_slice.length();
-                *scanned_len += _config.element_token.length();
-
-                // Attempt to recognize an element from just captured slice
-                size_t element_len = 0;
-                const auto element = recognizeElement(scanner.following_slice, &element_len);
-                *scanned_len += element_len;
-
-                // If an element has been recognized, place it into children elements
-                if (element.has_value()) {
-                    children_elements.push_back(*element);
-                    scanner.skipBy(element_len);
+            else if (scanner.matchesAtCursor(_config.element_token)) {
+                // Escaped element token is literal text, not the start of a variable/block.
+                if (scanner.isCurrentTokenEscaped()) {
+                    scanner.consumeLiteralToken(_config.element_token);
+                    children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
+                    *scanned_len += _config.escape_token.length() + _config.element_token.length();
+                    continue;
                 }
-                // Otherwise, place just the element token itself into children elements
-                else {
-                    children_elements.emplace_back(PureElementTypeSlice, _config.element_token);
+
+                if (scanner.detectAndSlice(_config.element_token)) {
+                    // (2) Element token: capture the prefix slice, then recognize block/variable.
+                    children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
+                    *scanned_len += scanner.last_slice.length();
+                    *scanned_len += _config.element_token.length();
+
+                    size_t element_len = 0;
+                    const auto element = recognizeElement(scanner.following_slice, &element_len, base_offset + scanner.position());
+                    *scanned_len += element_len;
+
+                    if (element.has_value()) {
+                        children_elements.push_back(*element);
+                        scanner.skipBy(element_len);
+                    }
+                    else {
+                        // Unrecognized suffix: keep the element token itself as literal text.
+                        children_elements.emplace_back(PureElementTypeSlice, _config.element_token);
+                    }
                 }
             }
-            // (3) If scanner points to separator token, then
-            // we have to construct and return our resulting frame
             else if (scanner.detectAndSlice(_config.separator_token)) {
-                // Place the rest of contents into children elements
+                // (3) Separator token: finalize and return the frame.
                 const std::string payload = alias_name.value_or(std::string());
                 children_elements.emplace_back(PureElementTypeSlice, scanner.last_slice);
                 *scanned_len += scanner.last_slice.length();
-                return PureElement(PureElementTypeFrame, payload, children_elements);
+
+                return PureElement(PureElementTypeFrame, payload, children_elements, base_offset);
             }
-            // No especial tokens were found, so just continue looking
             else {
+                // No special token found: continue scanning one character at a time.
                 if (not any_symbol_scanned) {
                     any_symbol_scanned = scanner.detectWithCallback(is_space);
                 }
-                
+
                 scanner.lookBy(1);
                 continue;
             }
         }
     }
 
-    // If scanner have reached the end, then
-    // we have to construct and return our resulting frame;
-    // next to placing the rest of contents into children elements
+    // End of input: append the trailing slice and return the frame.
     const std::string payload = alias_name.value_or(std::string());
     children_elements.emplace_back(PureElementTypeSlice, scanner.following_slice);
     *scanned_len += scanner.following_slice.length();
-    return PureElement(PureElementTypeFrame, payload, children_elements);
+
+    return PureElement(PureElementTypeFrame, payload, children_elements, base_offset);
 }
 
-std::optional<PureElement> PureParser::recognizeElement(std::string input, size_t *scanned_len) {
-    // First, try to recognize the element as block
-    std::optional<PureElement> element = recognizeBlockElement(input, scanned_len);
+std::optional<PureElement> PureParser::recognizeElement(const std::string &input, size_t *scanned_len, size_t base_offset) {
+    // First, try to recognize the element as a block.
+    std::optional<PureElement> element = recognizeBlockElement(input, scanned_len, base_offset);
     if (element.has_value()) {
         return element;
     }
 
-    // If not, try to recognize it as variable
-    element = recognizeVariableElement(input, scanned_len);
+    // If not, try to recognize it as a variable.
+    element = recognizeVariableElement(input, scanned_len, base_offset);
     if (element.has_value()) {
         return element;
     }
 
-    // If not, indicate the failure
+    // Otherwise, indicate failure.
     return std::nullopt;
 }
 
-std::optional<PureElement> PureParser::recognizeBlockElement(std::string input, size_t *scanned_len) {
-    // If input does not start with block opener token, it's not the block
+std::optional<PureElement> PureParser::recognizeBlockElement(const std::string &input, size_t *scanned_len, size_t base_offset) {
+    // Input must start with the block opener token.
     if (input.find(_config.block_opener_token) != 0) {
         return std::nullopt;
     }
 
-    PureScanner scanner(input);
+    PureScanner scanner(input, _config.escape_token);
     std::list<PureElement> block_frames;
 
-    // First, extract the block payload that is between opener and closer tokens,
     if (scanner.detectAndExtract(_config.block_opener_token, _config.block_closer_token)) {
-        // Inform in advance about the just scanned amount
+        // Extract the balanced block payload and scan frames inside it.
         *scanned_len = _config.block_opener_token.length() + scanner.last_slice.length() + _config.block_closer_token.length();
-        
-        // Refill the scanner with only payload we actually need
-        scanner.reset(scanner.last_slice);
+        const size_t content_base = base_offset + _config.block_opener_token.length();
+        scanner.resetInnerContent(scanner.last_slice);
+        base_offset = content_base;
     }
-    // If payload was not extracted, it has to be an invalid block,
-    // so we should indicate the failure
     else {
+        // Unclosed block: recognition fails and the caller treats it as literal text.
         return std::nullopt;
     }
 
-    // Perform the scanning while we have the data to scan
+    // Scan frames separated by the separator token.
     while (scanner.canContinue()) {
-        // Attempt to recognize the current frame
-        size_t frame_len;
-        std::optional<PureElement> frame = recognizeFrame(scanner.input, &frame_len);
+        size_t frame_len = 0;
+        std::optional<PureElement> frame = recognizeFrame(scanner.input, &frame_len, base_offset + scanner.position());
 
-        // If frame is correct, append in into block frames
-        // and point the scanner into place after this frame
         if (frame.has_value() && frame_len > 0) {
             block_frames.push_back(*frame);
             scanner.skipBy(frame_len);
         }
+        else if (scanner.canContinue()) {
+            break;
+        }
 
-        // If we met the separator, then skip it
-        // and proceed to the next frame recognition
+        // Skip the separator and continue with the next frame, or stop at block end.
         if (scanner.detectAndSlice(_config.separator_token)) {
             continue;
         }
-        // If no separator found, then we have reached the end of block,
-        // so stop the scanning and return the block
         else {
             break;
         }
@@ -231,60 +292,73 @@ std::optional<PureElement> PureParser::recognizeBlockElement(std::string input, 
     return PureElement(PureElementTypeBlock, std::string(), block_frames);
 }
 
-std::optional<PureElement> PureParser::recognizeVariableElement(std::string input, size_t *scanned_len) {
-    // Allowed symbols are: letters, digits, underscore
-    const auto isAllowedSymbol = [](char symbol) -> bool {
-        return (isalpha(symbol) || isdigit(symbol) || (symbol == '_'));
+std::optional<PureElement> PureParser::recognizeVariableElement(const std::string &input, size_t *scanned_len, size_t base_offset) {
+    // Allowed identifier symbols: letters, digits, underscore.
+    const auto isIdentifierStart = [](char symbol) -> bool {
+        return isalpha(static_cast<unsigned char>(symbol)) || symbol == '_';
     };
 
-    // If input does not start with allowed symbol, it's not a variable
-    const auto begin = input.begin();
-    if (!isAllowedSymbol(*begin)) {
+    const auto isIdentifierContinue = [=](char symbol) -> bool {
+        return isIdentifierStart(symbol) || isdigit(static_cast<unsigned char>(symbol));
+    };
+
+    if (input.empty() || !isIdentifierStart(input.front())) {
+        // Input does not start with a valid identifier character.
         return std::nullopt;
     }
 
-    // While scanning the input...
-    auto iter = begin;
+    auto iter = input.begin() + 1;
+    const auto begin = input.begin();
     while (iter < input.end()) {
-        // Pass the allowed symbols
-        if (isAllowedSymbol(*iter)) {
+        if (isIdentifierContinue(*iter)) {
             iter++;
             continue;
         }
 
-        // When an non-allowed symbol was found, stop the scanning
-        // and use the just captured symbols as variable name
-        const size_t variable_len = iter - begin;
-        const std::string variable = input.substr(0, variable_len);
+        // Stop at the first non-identifier character and use the captured prefix as the name.
+        const size_t variable_len = static_cast<size_t>(iter - begin);
         *scanned_len = variable_len;
-        return PureElement(PureElementTypeVariable, variable);
+        return PureElement(PureElementTypeVariable, input.substr(0, variable_len), {}, base_offset);
     }
 
-    // If the loop reached the end,
-    // then the entire input acts like valid variable name
+    // The entire input is a valid variable name.
     *scanned_len = input.length();
-    return PureElement(PureElementTypeVariable, input);
+    return PureElement(PureElementTypeVariable, input, {}, base_offset);
+}
+
+size_t PureParser::locateResolveError(const PureElement &frame) const {
+    // Inactive alias frames are invalid at resolve time.
+    const std::string &alias = frame.payload;
+    if (!alias.empty() && _enabled_aliases.find(alias) == _enabled_aliases.end()) {
+        return frame.offset;
+    }
+
+    for (const auto &element : frame.children) {
+        if (element.type == PureElementTypeVariable) {
+            if (_assigned_variables.find(element.payload) == _assigned_variables.end()) {
+                return element.offset;
+            }
+        }
+    }
+
+    return frame.offset;
 }
 
 std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {
-    // If the frame has alias, and this alias is not activated,
-    // the frame should be skipped as invalid
+    // A frame with an inactive alias is invalid.
     const std::string alias = frame.payload;
     if (not alias.empty() && _enabled_aliases.find(alias) == _enabled_aliases.end()) {
         return std::nullopt;
     }
 
-    // To resolve a frame,
-    // we need to join all its valid elements into single output
     std::string output;
     for (const auto &element : frame.children) {
         const std::optional<std::string> element_output = resolveElement(element);
         if (element_output.has_value()) {
             output += *element_output;
         }
-        // But, if any children element is invalid,
-        // the entire frame has to be invalid as well
         else {
+            // Any invalid child makes the entire frame invalid.
             return std::nullopt;
         }
     }
@@ -293,44 +367,38 @@ std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {
 }
 
 std::optional<std::string> PureParser::resolveSlice(const PureElement &slice) {
-    // To resolve a slice,
-    // we just have to return its contents
+    // A slice resolves to its literal payload.
     return slice.payload;
 }
 
 std::optional<std::string> PureParser::resolveElement(const PureElement &element) {
-    // Resolve the element in a proper way
-    // accordingly to its type
+    // Resolve the element according to its type.
     switch (element.type) {
         case PureElementTypeFrame: return resolveFrame(element);
         case PureElementTypeBlock: return resolveBlockElement(element);
         case PureElementTypeVariable: return resolveVariableElement(element);
         case PureElementTypeSlice: return resolveSlice(element);
+        default: return std::nullopt;
     }
 }
 
 std::optional<std::string> PureParser::resolveBlockElement(const PureElement &block) {
-    // To resolve a block,
-    // we need return its first valid element
+    // A block resolves to the first valid child frame.
     for (const auto &element : block.children) {
         const std::optional<std::string> element_output = resolveElement(element);
         if (element_output.has_value()) {
             return *element_output;
         }
     }
-    
-    // If no valid element was found, use the empty string
+
     return std::string();
 }
 
 std::optional<std::string> PureParser::resolveVariableElement(const PureElement &variable) {
-    // To resolve a block,
-    // we need to obtain its assigned value at first
+    // A variable resolves to its assigned value, if any.
     const std::string variable_name = variable.payload;
     const auto variable_iter = _assigned_variables.find(variable_name);
 
-    // If the value is not assigned, the variable is invalid;
-    // otherwise, it is
     if (variable_iter == _assigned_variables.end()) {
         return std::nullopt;
     }
@@ -339,40 +407,84 @@ std::optional<std::string> PureParser::resolveVariableElement(const PureElement 
     }
 }
 
-std::string PureParser::removeExtraSpaces(std::string string) {
-    // RegEx to remove the double spaces from within the output
-    const std::regex collapse_expr("\\s+(?:(\\s|[.?!;:,])|$)");
-    std::smatch collapse_match;
+std::string PureParser::removeExtraSpaces(const std::string &input) {
+    std::string collapsed = input;
 
-    // Keep in loop while the next processed output differs from its input
-    std::string collapsed = string;
     while (true) {
-        const std::string result = std::regex_replace(collapsed, collapse_expr, "$1");
-        if (result == collapsed) break;
-        collapsed = result;
+        std::string next;
+        next.reserve(collapsed.size());
+
+        bool changed = false;
+        size_t index = 0;
+        while (index < collapsed.size()) {
+            const unsigned char current = static_cast<unsigned char>(collapsed[index]);
+            if (std::isspace(current)) {
+                const size_t whitespace_start = index;
+                while (index < collapsed.size() && std::isspace(static_cast<unsigned char>(collapsed[index]))) {
+                    index++;
+                }
+
+                if (index >= collapsed.size()) {
+                    changed = changed || (index - whitespace_start > 0);
+                    break;
+                }
+
+                const unsigned char next_char = static_cast<unsigned char>(collapsed[index]);
+                if (std::isspace(next_char) || is_punctuation(static_cast<char>(next_char))) {
+                    next.push_back(static_cast<char>(next_char));
+                    if (index - whitespace_start > 1 || (index - whitespace_start == 1 && next_char != collapsed[whitespace_start])) {
+                        changed = true;
+                    }
+
+                    index++;
+                    continue;
+                }
+
+                if (!next.empty() && !std::isspace(static_cast<unsigned char>(next.back()))) {
+                    next.push_back(' ');
+                }
+
+                if (index - whitespace_start > 1) {
+                    changed = true;
+                }
+            }
+            else {
+                next.push_back(collapsed[index]);
+                index++;
+            }
+        }
+
+        if (!changed || next == collapsed) {
+            collapsed = next;
+            break;
+        }
+
+        collapsed = next;
     }
 
-    // Return the output without leading and trailing extra spaces
-    const auto _spaceDetector = [](int symbol) -> bool {
-        return std::isspace(symbol);
+    const auto space_detector = [](unsigned char symbol) -> bool {
+        return std::isspace(symbol) != 0;
     };
-    
+
     const auto front_begin = collapsed.cbegin();
     const auto front_end = collapsed.cend();
-    const auto front_iter = std::find_if_not(front_begin, front_end, _spaceDetector);
-    
+    const auto front_iter = std::find_if_not(front_begin, front_end, space_detector);
+
     const auto back_begin = collapsed.crbegin();
     const auto back_end = collapsed.crend();
-    const auto back_iter = std::find_if_not(back_begin, back_end, _spaceDetector).base();
-    
+    const auto back_iter = std::find_if_not(back_begin, back_end, space_detector).base();
+
     if (front_iter < back_iter) {
         return std::string(front_iter, back_iter);
     }
-    else {
-        return std::string();
-    }
+
+    return std::string();
 }
 
 static bool is_space(char symbol) {
-    return isspace(symbol) ? 1 : 0;
+    return std::isspace(static_cast<unsigned char>(symbol)) != 0;
+}
+
+static bool is_punctuation(char symbol) {
+    return symbol == '.' || symbol == '!' || symbol == '?' || symbol == ';' || symbol == ':' || symbol == ',';
 }

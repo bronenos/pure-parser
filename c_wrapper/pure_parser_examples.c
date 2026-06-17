@@ -67,7 +67,7 @@ static void example_meta_set_reference(example_meta_t *meta, const char *referen
 #pragma mark - Examples
 
 static void test_Plain(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -75,6 +75,7 @@ static void test_Plain(example_meta_t *meta) {
     
     const char *formula = "Hello world";
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_reset_variables(meta);
@@ -83,7 +84,7 @@ static void test_Plain(example_meta_t *meta) {
 }
 
 static void test_Variable(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -92,6 +93,7 @@ static void test_Variable(example_meta_t *meta) {
     const char *formula = "Hello, $name";
     pure_parser_assign_var(&parser, "name", "Stan");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_set_variable(meta, 0, "name", "Stan");
@@ -100,7 +102,7 @@ static void test_Variable(example_meta_t *meta) {
 }
 
 static void test_VariableAndBlockWithVariable(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -110,6 +112,7 @@ static void test_VariableAndBlockWithVariable(example_meta_t *meta) {
     pure_parser_assign_var(&parser, "name", "Stan");
     pure_parser_assign_var(&parser, "anotherName", "Paul");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_set_variable(meta, 0, "name", "Stan");
@@ -119,7 +122,7 @@ static void test_VariableAndBlockWithVariable(example_meta_t *meta) {
 }
 
 static void test_VariableAndBlockWithPlain(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -128,6 +131,7 @@ static void test_VariableAndBlockWithPlain(example_meta_t *meta) {
     const char *formula = "Please wait, $name: we're calling $[$anotherName ## another guy]";
     pure_parser_assign_var(&parser, "name", "Stan");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_set_variable(meta, 0, "name", "Stan");
@@ -136,7 +140,7 @@ static void test_VariableAndBlockWithPlain(example_meta_t *meta) {
 }
 
 static void test_BlockWithRich(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -145,6 +149,7 @@ static void test_BlockWithRich(example_meta_t *meta) {
     const char *formula = "Congrats! You saved it $[in folder '$folder'].";
     pure_parser_assign_var(&parser, "folder", "Documents");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_set_variable(meta, 0, "folder", "Documents");
@@ -153,7 +158,7 @@ static void test_BlockWithRich(example_meta_t *meta) {
 }
 
 static void test_InactiveBlock(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -161,6 +166,7 @@ static void test_InactiveBlock(example_meta_t *meta) {
     
     const char *formula = "Congrats! You saved it $[in folder '$folder'].";
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_reset_variables(meta);
@@ -169,7 +175,7 @@ static void test_InactiveBlock(example_meta_t *meta) {
 }
 
 static void test_ComplexActiveAlias(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -181,6 +187,7 @@ static void test_ComplexActiveAlias(example_meta_t *meta) {
     pure_parser_assign_var(&parser, "time", "11:30 AM");
     pure_parser_enable_alias(&parser, "target");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_set_variable(meta, 0, "comment", "Check his payment");
@@ -191,7 +198,7 @@ static void test_ComplexActiveAlias(example_meta_t *meta) {
 }
 
 static void test_ComplexInactiveAlias(example_meta_t *meta) {
-    pure_config_t config;
+    pure_parser_config_t config;
     pure_config_set_default(&config);
     
     pure_parser_t parser;
@@ -202,6 +209,7 @@ static void test_ComplexInactiveAlias(example_meta_t *meta) {
     pure_parser_assign_var(&parser, "date", "today");
     pure_parser_assign_var(&parser, "time", "11:30 AM");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
+    pure_parser_destroy(&parser);
     
     example_meta_set_formula(meta, formula);
     example_meta_set_variable(meta, 0, "comment", "Check his payment");
@@ -254,9 +262,10 @@ int main_c() {
             alias += sizeof(char) * 100;
         }
 
-        printf("> Output: \"%s\"\n", result.output);
+        const char *output = result.output ? result.output : "";
+        printf("> Output: \"%s\"\n", output);
         
-        if (strcmp(result.output, result.reference) == 0) {
+        if (strcmp(output, result.reference) == 0) {
             printf("[OK]\n");
         }
         else {
@@ -264,6 +273,8 @@ int main_c() {
             printf("[Failed]\n");
             passed = false;
         }
+
+        pure_parser_free_output(result.output);
         
         printf("\n");
     }

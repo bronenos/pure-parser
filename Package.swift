@@ -48,7 +48,11 @@ let package = Package(
             ],
             swiftSettings: [
                 .define("OUTER_EXECUTION")
-            ])
+            ]),
+        .testTarget(
+            name: "PureParserTests",
+            dependencies: ["PureParser"],
+            path: "tests/swift")
     ],
     cxxLanguageStandard: .cxx1z
 )

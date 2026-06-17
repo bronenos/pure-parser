@@ -5,7 +5,7 @@
 [![Version](https://img.shields.io/cocoapods/v/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
 [![License](https://img.shields.io/cocoapods/l/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
 
-PureParser is a tool that was designed to simplify the process of adopting the localizable strings if many conditions could cause those strings to look in different ways.
+PureParser is a tool that was designed to simplify adopting localizable strings when many conditions can change how those strings should read.
 
 PureParser allows putting the basic logic into strings themselves to control the output, and still keep it human-readable.
 
@@ -37,7 +37,7 @@ After that, please check the `build` folder for `pure_parser.a` and `pure_parser
 https://github.com/bronenos/pure-parser.git
 ```
 
-### Cocoapods
+### CocoaPods
 
 ```
 pod 'PureParser'
@@ -64,7 +64,7 @@ and run them by `make cpp_run`
 ### C example
 
 ```
-pure_config_t config;
+pure_parser_config_t config;
 pure_parser_t parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
 
@@ -103,7 +103,7 @@ and run them by `make swift_run`
 ## What's inside
 
 There are five main terms: **frame**, **variable**, **block**, **alias**, and **formula**.  
-Let's take a look a bit closer.
+Let's take a closer look.
 
 #### Frame
 
@@ -119,9 +119,9 @@ parser.execute(formula, true, true);
 
 #### Variable
 
-> Variable is the named logical element that you could assigned to a textual value, or don't set at all.
+> Variable is the named logical element that you can assign to a textual value, or leave unset.
 >
-> By default, variable starts with dollar sign like `$variableName`.
+> By default, variables start with a dollar sign like `$variableName`.
 
 ```
 PureParser parser;
@@ -134,11 +134,11 @@ parser.execute(formula, true, true);
 
 #### Block
 
-> Block is a logical element that contain one or more **frames** separated by special token. The purpose of **block** is to parse the sequence of its **frames** and get the first **frame** that was parsed successfully.
+> Block is a logical element that contains one or more **frames** separated by special tokens. The purpose of **block** is to parse the sequence of its **frames** and get the first **frame** that was parsed successfully.
 >
-> If none of its frames can be successfully parsed, the block becomes illegal itself and will be skipped by his parent. Blocks can be nested.
+> If none of its frames can be successfully parsed, the block becomes illegal itself and will be skipped by its parent. Blocks can be nested.
 >
-> By default, block starts with dollar sign, and surrounds his frames between separators by square brackets like `$[first frame ## second frame ## third frame]`.
+> By default, blocks start with a dollar sign and surround their frames between separators by square brackets like `$[first frame ## second frame ## third frame]`.
 
 ```
 PureParser parser;
@@ -166,9 +166,9 @@ parser.execute(formula, true, true);
 
 #### Alias
 
-> Alias is a virtual name for any frame. If you assign alias to the frame, it'll become inactive by default. It means, the parsing process will not use that frame as legal result when executing the block.
+> Alias is a virtual name for any frame. If you assign an alias to the frame, it'll become inactive by default. It means, the parsing process will not use that frame as a legal result when executing the block.
 > 
-> This can be useful if you need to select a frame within block, if your frames does not contain any **variable** to control the parsing flow.
+> This can be useful if you need to select a frame within a block if your frames do not contain any **variable** to control the parsing flow.
 >
 > By default, **alias** is surrounded by colons and is placed as first element in the frame like `You have $[:no-money: no ## enough] money`. Aliases are not parsed into output.
 
@@ -195,6 +195,34 @@ parser.execute(formula, true, true);
 #### Formula
 
 > Finally, **formula** is just a root frame that you pass into the parser.
+
+## Production notes
+
+### Thread safety
+
+`PureParser` is **not thread-safe**. Use one parser instance per thread or provide external synchronization.
+
+### C API memory ownership
+
+`pure_parser_execute()` allocates `*output` on the heap when the result is non-empty. The caller must release it with `pure_parser_free_output()`. See [docs/api-c.md](docs/api-c.md).
+
+### Extended execution API
+
+C++, C, and Swift provide additive `executeEx` APIs that return structured status and optional `error_offset` without changing the behavior of `execute()`. Statuses distinguish success, resolve errors, and parse errors.
+
+### Escaping (opt-in)
+
+Escaping is disabled by default. Set `escape_token` in `PureConfig` / `pure_parser_config_t` (for example to `"\\"`) to treat DSL token sequences like `\\$`, `\\[`, `\\]`, `\\##`, and `\\:` as literal characters. Other backslash pairs are preserved. See [docs/grammar.md](docs/grammar.md).
+
+### Tests
+
+```bash
+make test          # C++, C, and Swift tests
+make test_cpp
+make test_c
+swift test
+make asan          # ASan/UBSan C++ build
+```
 
 ## Author and License
 

@@ -10,88 +10,112 @@
 #define PureScanner_hpp
 
 #include <string>
-#include <optional>
 
 /**
- * The scanner tool,
- * helps doing detection inside an input
- * and extract contents between the keyword tokens
+ * Scanner utility for detecting DSL tokens inside an input
+ * and extracting content between keyword tokens.
  */
 class PureScanner {
 public:
     /**
-     * Create the scanner using an `input` for operating with
-     * @param input an input for operating with
+     * Create a scanner over the given input.
+     * @param input text to scan
+     * @param escape_token escape prefix; empty disables escaping
      */
-    explicit PureScanner(std::string input);
+    explicit PureScanner(std::string input, std::string escape_token = std::string());
 
     /**
-     * Configure the scanner from scratch for operating with new `input`,
-     * and store the `last_slice` for following purposes
-     * @param input a new input for operating with
-     * @param last_slice slice for following purposes
+     * Reconfigure the scanner for a new input and optional captured prefix slice.
+     * @param input new text to scan
+     * @param last_slice slice captured before the current input
      */
     void reset(std::string input, std::string last_slice = std::string());
 
     /**
-     * Detects if the scanner still has data to continue scanning
-     * @return whether we can continue the scanning
+     * Rebind the scanner to nested block content and reset local position accounting.
+     */
+    void resetInnerContent(std::string inner);
+
+    /** Configure the escape prefix used by escape-aware scanning. */
+    void setEscapeToken(std::string escape_token);
+
+    /**
+     * @return whether the scanner still has unread input
      */
     bool canContinue() const;
 
     /**
-     * Detects if the current scanning position points to `needle`;
-     * if so, the slice between the last detecting and the `needle` are stored into `last_slice`,
-     * and the slice following the `needle` are stored into `following_slice`
-     * @param needle token used for finding and slicing
-     * @return status of operation
+     * If `needle` is at the cursor, split the input:
+     * text before the needle goes to `last_slice`, text after it becomes the new input.
+     * @return whether the needle matched at the cursor
      */
-    bool detectAndSlice(std::string needle);
+    bool detectAndSlice(const std::string &needle);
 
     /**
-     * Detects if the current scanning position points to subject
-     * surrounded by `opener_token` and `closer_token`;
-     * if so, the contents including these tokens are stored into `last_slice`,
-     * and the contents following the `closer_token` are stored into `following_slice`
-     * @param opener_token token that starts the subject
-     * @param closer_token token that finishes the subject
-     * @return status of operation
+     * Extract the balanced payload between `opener_token` and `closer_token`.
+     * Escaped opener/closer tokens are ignored for depth counting.
+     * @return whether a balanced region was found
      */
-    bool detectAndExtract(std::string opener_token, std::string closer_token);
+    bool detectAndExtract(const std::string &opener_token, const std::string &closer_token);
     
     /**
-     * Detects if the current scanning position points to subject
-     * that could be procesed by callback with success
-     * @param callback callback to process the current subject
-     * @return status of processing
+     * Test the current cursor character or suffix with a callback.
      */
     bool detectWithCallback(bool(*callback)(char));
-    bool detectWithCallback(bool(*callback)(std::string));
+    bool detectWithCallback(bool(*callback)(const std::string &));
 
     /**
-     * Move the internal cursor forward inside the contents
-     * @param offset the moving distance
+     * Move the internal cursor forward without splitting the input.
      */
     void lookBy(size_t offset);
 
     /**
-     * Skip some contents
-     * @param offset the amount to skip
+     * Advance the cursor by `offset` characters and split the input at the new position.
      */
     void skipBy(size_t offset);
+
+    /**
+     * Consume `escape` followed by `literal_token` and expose the literal token text in `last_slice`.
+     */
+    bool consumeEscapePlusToken(const std::string &escape, const std::string &literal_token);
+
+    /** Absolute position of the cursor within the original top-level formula. */
+    size_t position() const;
+
+    /** Unread suffix starting at the cursor. */
+    std::string remainingFromCursor() const;
+
+    /** Whether the token at the cursor is preceded by an escape prefix. */
+    bool isCurrentTokenEscaped() const;
+
+    /** Whether the character at `index` is preceded by an escape prefix. */
+    bool isEscapedAt(size_t index) const;
+
+    /** Whether `needle` matches at the current cursor. */
+    bool matchesAtCursor(const std::string &needle) const;
+
+    /** Treat `token` as literal text and advance past the escape prefix plus token. */
+    void consumeLiteralToken(const std::string &token);
 
 public:
     /// The current input this scanner operates over
     std::string input;
 
-    /// The found slice after recently detecting operation
+    /// The slice captured by the most recent detecting operation
     std::string last_slice;
 
-    /// The remaining slice after recently detecting operation
+    /// The unread suffix after the most recent detecting operation
     std::string following_slice;
 
+    /// Text before an escaped DSL token inside the current slice
+    std::string pending_prefix;
+
 private:
+    std::string _escape_token;
     std::string::iterator _current_iter;
+
+    /// Bytes consumed before the current `input` buffer (for absolute offsets)
+    size_t _consumed_before_current_input;
 };
 
 #endif /* PureScanner_hpp */
