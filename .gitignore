@@ -8,7 +8,7 @@ xcuserdata/
 /.gradle
 /local.properties
 **/.cxx/
-/pureparser/build
+/PureParser/build
 
 .idea
 

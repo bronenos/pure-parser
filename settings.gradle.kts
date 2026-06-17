@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PureParser"
 include(":pureparser")
+project(":pureparser").projectDir = file("PureParser")

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.bronenos.pureparser"
+    namespace = "pureparser"
     compileSdk = 35
 
     defaultConfig {
