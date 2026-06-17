@@ -33,7 +33,7 @@ extern const char * const kPureParserDefaultAliasToken; // ":"
  * to get your own behavior of scanning process.
  * An empty escape_token disables escaping (default, backward compatible).
  */
-struct PureConfig {
+struct PureParserConfig {
     std::string element_token = kPureParserDefaultElementToken;
     std::string block_opener_token = kPureParserDefaultBlockOpenerToken;
     std::string block_closer_token = kPureParserDefaultBlockCloserToken;
@@ -65,7 +65,7 @@ public:
      * Create the parser with a custom configuration,
      * or use the built-in one with the standard tokens listed above.
      */
-    PureParser(PureConfig config = {});
+    PureParser(PureParserConfig config = {});
 
     /**
      * Reset all variables and aliases assigned between executions.
@@ -123,7 +123,7 @@ private:
     size_t locateResolveError(const PureElement &frame) const;
 
 private:
-    PureConfig _config;
+    PureParserConfig _config;
     std::map<std::string, std::string> _assigned_variables;
     std::set<std::string> _enabled_aliases;
 };

@@ -7,7 +7,7 @@ sequenceDiagram
     participant App
     participant Parser as pure_parser_t
 
-    App->>Parser: pure_config_set_default()
+    App->>Parser: pure_parser_config_set_default()
     App->>Parser: pure_parser_init()
     App->>Parser: pure_parser_assign_var() / pure_parser_enable_alias()
     App->>Parser: pure_parser_execute() or pure_parser_execute_ex()
@@ -30,7 +30,7 @@ sequenceDiagram
 
 ```c
 pure_parser_config_t config;
-pure_config_set_default(&config);
+pure_parser_config_set_default(&config);
 
 pure_parser_t parser;
 pure_parser_init(&parser, &config);

@@ -68,7 +68,7 @@ pure_parser_config_t config;
 pure_parser_t parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
 
-pure_config_set_default(&config)
+pure_parser_config_set_default(&config)
 pure_parser_init(&parser, &config)
 
 pure_parser_enable_alias(&parser, "one")
@@ -96,6 +96,24 @@ parser.assign(variable: "date", value: "11/11/19")
 parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
 ```
 > You have one coupon expiring on 11/11/19
+
+Custom configuration and manual reset:
+
+```
+let config = PureParserConfig(
+    elementToken: "@",
+    blockOpenerToken: "{",
+    blockCloserToken: "}",
+    separatorToken: "|",
+    aliasToken: "~",
+    escapeToken: "\\"
+)
+let parser = PureParser(config: config)
+parser.assign(variable: "name", value: "Ada")
+parser.reset()
+```
+
+`PureParserConfig.standard` uses the same defaults as the C API (`pure_parser_config_set_default`).
 
 You can find more examples at `./swift_wrapper/PureParserExamples.swift`  
 and run them by `make swift_run`
@@ -212,7 +230,7 @@ C++, C, and Swift provide additive `executeEx` APIs that return structured statu
 
 ### Escaping (opt-in)
 
-Escaping is disabled by default. Set `escape_token` in `PureConfig` / `pure_parser_config_t` (for example to `"\\"`) to treat DSL token sequences like `\\$`, `\\[`, `\\]`, `\\##`, and `\\:` as literal characters. Other backslash pairs are preserved. See [docs/grammar.md](docs/grammar.md).
+Escaping is disabled by default. Set `escape_token` in `PureParserConfig` / `pure_parser_config_t` (for example to `"\\"`) to treat DSL token sequences like `\\$`, `\\[`, `\\]`, `\\##`, and `\\:` as literal characters. Other backslash pairs are preserved. See [docs/grammar.md](docs/grammar.md).
 
 ### Tests
 

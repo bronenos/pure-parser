@@ -11,7 +11,7 @@
 | Alias | `:` | Marks an aliased frame |
 | Escape | _(empty)_ | Disabled by default; set to `\` to enable |
 
-All tokens are configurable through `PureConfig` / `pure_parser_config_t`.
+All tokens are configurable through `PureParserConfig` / `pure_parser_config_t`.
 
 ## Elements
 

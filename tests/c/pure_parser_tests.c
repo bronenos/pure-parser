@@ -32,7 +32,7 @@ static void expect_status(pure_parser_status_t actual, pure_parser_status_t expe
 
 static void test_execute_and_free(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -47,7 +47,7 @@ static void test_execute_and_free(void) {
 
 static void test_execute_ex_success(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -66,7 +66,7 @@ static void test_execute_ex_success(void) {
 
 static void test_execute_ex_resolve_error(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -82,7 +82,7 @@ static void test_execute_ex_resolve_error(void) {
 
 static void test_execute_ex_partial(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -99,7 +99,7 @@ static void test_execute_ex_partial(void) {
 
 static void test_escape_token_config(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     config.escape_token = "\\";
 
     pure_parser_t parser;
@@ -115,7 +115,7 @@ static void test_escape_token_config(void) {
 
 static void test_default_tokens_fallback(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     config.element_token = NULL;
     config.block_opener_token = NULL;
     config.block_closer_token = NULL;
@@ -137,7 +137,7 @@ static void test_default_tokens_fallback(void) {
 
 static void test_regression_plain(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -152,7 +152,7 @@ static void test_regression_plain(void) {
 
 static void test_reset_after_resolve_error(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -173,7 +173,7 @@ static void test_reset_after_resolve_error(void) {
 
 static void test_nested_block_partial_offset(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -189,7 +189,7 @@ static void test_nested_block_partial_offset(void) {
 
 static void test_digit_first_not_variable(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -204,7 +204,7 @@ static void test_digit_first_not_variable(void) {
 
 static void test_escape_ignores_non_dsl(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     config.escape_token = "\\";
 
     pure_parser_t parser;
@@ -220,7 +220,7 @@ static void test_escape_ignores_non_dsl(void) {
 
 static void test_execute_empty_output_ownership(void) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
 
     pure_parser_t parser;
     pure_parser_init(&parser, &config);

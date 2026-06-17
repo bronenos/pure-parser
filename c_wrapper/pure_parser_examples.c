@@ -68,7 +68,7 @@ static void example_meta_set_reference(example_meta_t *meta, const char *referen
 
 static void test_Plain(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -85,7 +85,7 @@ static void test_Plain(example_meta_t *meta) {
 
 static void test_Variable(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -103,7 +103,7 @@ static void test_Variable(example_meta_t *meta) {
 
 static void test_VariableAndBlockWithVariable(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -123,7 +123,7 @@ static void test_VariableAndBlockWithVariable(example_meta_t *meta) {
 
 static void test_VariableAndBlockWithPlain(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -141,7 +141,7 @@ static void test_VariableAndBlockWithPlain(example_meta_t *meta) {
 
 static void test_BlockWithRich(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -159,7 +159,7 @@ static void test_BlockWithRich(example_meta_t *meta) {
 
 static void test_InactiveBlock(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -176,7 +176,7 @@ static void test_InactiveBlock(example_meta_t *meta) {
 
 static void test_ComplexActiveAlias(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
@@ -199,7 +199,7 @@ static void test_ComplexActiveAlias(example_meta_t *meta) {
 
 static void test_ComplexInactiveAlias(example_meta_t *meta) {
     pure_parser_config_t config;
-    pure_config_set_default(&config);
+    pure_parser_config_set_default(&config);
     
     pure_parser_t parser;
     pure_parser_init(&parser, &config);

@@ -13,12 +13,12 @@
 #include <string>
 
 static inline PureParser* get_impl(pure_parser_t *parser);
-static PureConfig make_config(const pure_parser_config_t *config);
+static PureParserConfig make_config(const pure_parser_config_t *config);
 static pure_parser_status_t to_c_status(PureParserStatus status);
 static bool write_output_buffer(const std::string &result, char **output, unsigned long *output_len);
 static void write_result_buffer(const PureResult &result, pure_result_t *output);
 
-void pure_config_set_default(pure_parser_config_t *config) {
+void pure_parser_config_set_default(pure_parser_config_t *config) {
     config->element_token = kPureParserDefaultElementToken;
     config->block_opener_token = kPureParserDefaultBlockOpenerToken;
     config->block_closer_token = kPureParserDefaultBlockCloserToken;
@@ -104,15 +104,15 @@ static inline PureParser* get_impl(pure_parser_t *parser) {
     return static_cast<PureParser *>(parser->impl);
 }
 
-static PureConfig make_config(const pure_parser_config_t *config) {
+static PureParserConfig make_config(const pure_parser_config_t *config) {
     pure_parser_config_t defaults;
-    pure_config_set_default(&defaults);
+    pure_parser_config_set_default(&defaults);
 
     if (config == NULL) {
-        return PureConfig {};
+        return PureParserConfig {};
     }
 
-    PureConfig impl_config;
+    PureParserConfig impl_config;
     impl_config.element_token = config->element_token ? config->element_token : defaults.element_token;
     impl_config.block_opener_token = config->block_opener_token ? config->block_opener_token : defaults.block_opener_token;
     impl_config.block_closer_token = config->block_closer_token ? config->block_closer_token : defaults.block_closer_token;

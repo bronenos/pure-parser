@@ -39,7 +39,7 @@ typedef struct {
     const char *escape_token;
 } pure_parser_config_t;
 
-void pure_config_set_default(pure_parser_config_t *config);
+void pure_parser_config_set_default(pure_parser_config_t *config);
 
 typedef struct {
     void *impl;

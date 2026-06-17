@@ -88,6 +88,52 @@ final class PureParserTests: XCTestCase {
         parser.assign(variable: "name1", value: "Ada")
         XCTAssertEqual(parser.execute("$name1", collapseSpaces: true, resetOnFinish: true), "Ada")
     }
+
+    func testCustomTokens() {
+        let config = PureParserConfig(
+            elementToken: "@",
+            blockOpenerToken: "{",
+            blockCloserToken: "}",
+            separatorToken: "|",
+            aliasToken: "~"
+        )
+
+        let parser = PureParser(config: config)
+        parser.assign(variable: "name", value: "Ada")
+        XCTAssertEqual(
+            parser.execute("Hello @name @[{formal: Ms. @name ## @name}]", collapseSpaces: true, resetOnFinish: true),
+            "Hello Ada @[{formal: Ms. Ada ## Ada}]"
+        )
+    }
+
+    func testEscapeToken() {
+        let config = PureParserConfig(
+            elementToken: "$",
+            blockOpenerToken: "[",
+            blockCloserToken: "]",
+            separatorToken: "##",
+            aliasToken: ":",
+            escapeToken: "\\"
+        )
+
+        let parser = PureParser(config: config)
+        XCTAssertEqual(
+            parser.execute("Literal \\$ sign", collapseSpaces: true, resetOnFinish: true),
+            "Literal $ sign"
+        )
+    }
+
+    func testReset() {
+        let parser = PureParser()
+        parser.assign(variable: "x", value: "1")
+        XCTAssertEqual(parser.execute("value=$x", collapseSpaces: true, resetOnFinish: true), "value=1")
+
+        parser.assign(variable: "x", value: "2")
+        XCTAssertEqual(parser.execute("value=$x", collapseSpaces: true, resetOnFinish: false), "value=2")
+
+        parser.reset()
+        XCTAssertEqual(parser.execute("$[fallback ## $x]", collapseSpaces: true, resetOnFinish: true), "fallback")
+    }
 }
 
 #if !canImport(ObjectiveC)
@@ -105,6 +151,9 @@ extension PureParserTests {
         ("testResetAfterResolveError", testResetAfterResolveError),
         ("testNestedBlockUnclosedStillSucceeds", testNestedBlockUnclosedStillSucceeds),
         ("testDigitFirstNotVariable", testDigitFirstNotVariable),
+        ("testCustomTokens", testCustomTokens),
+        ("testEscapeToken", testEscapeToken),
+        ("testReset", testReset),
     ]
 }
 #endif

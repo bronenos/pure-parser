@@ -22,7 +22,7 @@ const char * const kPureParserDefaultAliasToken = ":";
 static bool is_space(char symbol);
 static bool is_punctuation(char symbol);
 
-PureParser::PureParser(PureConfig config)
+PureParser::PureParser(PureParserConfig config)
     : _config(std::move(config)) {}
 
 void PureParser::reset() {

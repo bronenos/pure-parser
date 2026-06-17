@@ -155,7 +155,7 @@ void run_edge_cases() {
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.element_token = "@";
         config.block_opener_token = "{";
         config.block_closer_token = "}";
@@ -236,35 +236,35 @@ void run_edge_cases() {
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         expect_eq(escaped.execute("Price is 100\\$ only", true, true), "Price is 100$ only", "escape_dollar");
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         expect_eq(escaped.execute("Open \\[closed", true, true), "Open [closed", "escape_bracket");
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         expect_eq(escaped.execute("$[literal \\] inside ## fallback]", true, true), "literal ] inside", "escape_closer_inside_block");
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         expect_eq(escaped.execute("$[a \\[ b ## fallback]", true, true), "a [ b", "escape_opener_inside_block");
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         escaped.assignVariable("name", "Ann");
@@ -312,14 +312,14 @@ void run_edge_cases() {
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         expect_eq(escaped.execute("path \\alpha", true, true), "path \\alpha", "escape_ignores_non_dsl");
     }
     {
         PureParser parser;
-        PureConfig config;
+        PureParserConfig config;
         config.escape_token = "\\";
         PureParser escaped(config);
         expect_eq(escaped.execute("sep \\## here", true, true), "sep ## here", "escape_separator");
