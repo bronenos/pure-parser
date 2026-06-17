@@ -29,6 +29,10 @@ typedef enum {
 
  ABI note (v1.3.0): escape_token was added to this struct. Rebuild required when
  upgrading from pre-1.3.0 binaries that embed pure_parser_config_t by value.
+
+ ABI note (v2.0.0): C++ type PureConfig was renamed to PureParserConfig.
+ C function pure_config_set_default was renamed to pure_parser_config_set_default.
+ Rebuild required when upgrading from pre-2.0.0 source or binaries.
 */
 typedef struct {
     const char *element_token;

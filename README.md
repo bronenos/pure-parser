@@ -216,6 +216,14 @@ parser.execute(formula, true, true);
 
 ## Production notes
 
+### Migration to 2.0
+
+v2.0.0 renames configuration symbols in C/C++:
+
+- **C++:** replace `PureConfig` with `PureParserConfig`
+- **C:** replace `pure_config_set_default()` with `pure_parser_config_set_default()`
+- **Swift:** existing `PureParser()` code works unchanged; new APIs are `PureParserConfig`, `init(config:)`, and `reset()`
+
 ### Thread safety
 
 `PureParser` is **not thread-safe**. Use one parser instance per thread or provide external synchronization.

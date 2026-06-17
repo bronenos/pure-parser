@@ -89,3 +89,12 @@ When `escape_token` is empty or `NULL`, behavior matches v1.2.0.
 ## ABI compatibility
 
 `pure_parser_config_t` gained the `escape_token` field in v1.3.0. Source-based consumers (SPM, CocoaPods, Makefile) must recompile; pre-1.3.0 binaries that pass `pure_parser_config_t` by value are not binary-compatible with v1.3.0 headers.
+
+v2.0.0 introduces source-breaking renames:
+
+| v1.x | v2.0.0 |
+|------|--------|
+| C++ `PureConfig` | `PureParserConfig` |
+| C `pure_config_set_default()` | `pure_parser_config_set_default()` |
+
+Recompile all C/C++ consumers when upgrading to v2.0.0. Swift callers using only `PureParser()` remain source-compatible; new APIs (`PureParserConfig`, `reset()`) are additive.
