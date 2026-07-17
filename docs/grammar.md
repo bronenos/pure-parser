@@ -11,7 +11,13 @@
 | Alias | `:` | Marks an aliased frame |
 | Escape | _(empty)_ | Disabled by default; set to `\` to enable |
 
-All tokens are configurable through `PureParserConfig` / `pure_parser_config_t`.
+All tokens are configurable through `PureParserConfig` (C++/Swift/Kotlin) / `pure_parser_config_t`.
+
+## Kotlin preset
+
+For Kotlin Multiplatform, use `PureParserConfig.kotlin` (`elementToken = "@"`). The grammar is the same as the default preset; only the element token changes so Kotlin string literals can use `@name` instead of `$name` and avoid string interpolation.
+
+See [integrations/kmp.md](integrations/kmp.md) for KMP setup and examples.
 
 ## Elements
 

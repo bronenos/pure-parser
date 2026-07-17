@@ -66,7 +66,7 @@ pure_result_free(&result);
 | Value | Meaning |
 |-------|---------|
 | `PURE_PARSER_STATUS_SUCCESS` | Parsed and resolved successfully |
-| `PURE_PARSER_STATUS_ERR_PARSE` | Root frame could not be parsed (empty output) |
+| `PURE_PARSER_STATUS_ERR_PARSE` | Structural parse failure at root (empty output). Recoverable anomalies such as an unclosed `$[` are treated as literal text per [grammar.md](grammar.md) rule 7 and may still return `SUCCESS` when the root frame resolves. |
 | `PURE_PARSER_STATUS_ERR_RESOLVE` | Parsed tree could not be fully resolved (`error_offset` points at the offending variable) |
 | `PURE_PARSER_STATUS_ERR_INPUT` | Invalid input pointers, parser state, or output allocation failure |
 

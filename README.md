@@ -1,9 +1,9 @@
 ## What is PureParser
 
-[![Platform](https://img.shields.io/cocoapods/p/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
-[![Build Status](https://travis-ci.org/bronenos/pure-parser.svg?branch=master)](https://travis-ci.org/bronenos/pure-parser)
-[![Version](https://img.shields.io/cocoapods/v/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
-[![License](https://img.shields.io/cocoapods/l/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
+[Platform](https://cocoapods.org/pods/PureParser)
+[CI](https://github.com/bronenos/pure-parser/actions/workflows/ci.yml)
+[Version](https://cocoapods.org/pods/PureParser)
+[License](https://cocoapods.org/pods/PureParser)
 
 PureParser is a tool that was designed to simplify adopting localizable strings when many conditions can change how those strings should read.
 
@@ -40,8 +40,18 @@ https://github.com/bronenos/pure-parser.git
 ### CocoaPods
 
 ```
-pod 'PureParser'
+pod 'PureParser', '~> 2.0'
 ```
+
+`~> 2.0` allows any 2.x release (`>= 2.0`, `< 3.0`). Pin a specific patch with `pod 'PureParser', '2.0.0'` or a git tag.
+
+### Kotlin Multiplatform
+
+```
+implementation("dev.bronenos:pureparser:2.0.0")
+```
+
+See [docs/integrations/kmp.md](docs/integrations/kmp.md) for GitHub Packages setup, web preload, and `PureParserConfig.kotlin`.
 
 ## Usage
 
@@ -56,6 +66,7 @@ parser.enableAlias("expiring");
 parser.assignVariable("date", "11/11/19");
 parser.execute(formula, true, true);
 ```
+
 > You have one coupon expiring on 11/11/19
 
 You can find more examples at `./cpp_src/PureParserExamples.cpp`  
@@ -68,17 +79,18 @@ pure_parser_config_t config;
 pure_parser_t parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
 
-pure_parser_config_set_default(&config)
-pure_parser_init(&parser, &config)
+pure_parser_config_set_default(&config);
+pure_parser_init(&parser, &config);
 
-pure_parser_enable_alias(&parser, "one")
-pure_parser_enable_alias(&parser, "expiring")
-pure_parser_assign_var(&parser, "date", "11/11/19")
+pure_parser_enable_alias(&parser, "one");
+pure_parser_enable_alias(&parser, "expiring");
+pure_parser_assign_var(&parser, "date", "11/11/19");
 
 char *result_buff = NULL;
 size_t result_len = 0;
 pure_parser_execute(&parser, formula, true, true, &result_buff, &result_len);
 ```
+
 > You have one coupon expiring on 11/11/19
 
 You can find more examples at `./c_wrapper/pure_parser_examples.c`  
@@ -95,6 +107,7 @@ parser.activate(alias: "expiring", true)
 parser.assign(variable: "date", value: "11/11/19")
 parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
 ```
+
 > You have one coupon expiring on 11/11/19
 
 Custom configuration and manual reset:
@@ -117,6 +130,22 @@ parser.reset()
 
 You can find more examples at `./swift_wrapper/PureParserExamples.swift`  
 and run them by `make swift_run`
+
+### Kotlin example
+
+```
+val parser = PureParser(PureParserConfig.kotlin)
+val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
+
+parser.activate(alias = "one", enabled = true)
+parser.activate(alias = "expiring", enabled = true)
+parser.assign(variable = "date", value = "11/11/19")
+parser.execute(formula, collapseSpaces = true, resetOnFinish = true)
+```
+
+> You have one coupon expiring on 11/11/19
+
+`PureParserConfig.kotlin` uses `@` as the element token so Kotlin string literals avoid `$` interpolation. For web targets (`js`, `wasmJs`), call `PureParserWeb.preload()` before creating a parser. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
 
 ## What's inside
 
@@ -185,7 +214,7 @@ parser.execute(formula, true, true);
 #### Alias
 
 > Alias is a virtual name for any frame. If you assign an alias to the frame, it'll become inactive by default. It means, the parsing process will not use that frame as a legal result when executing the block.
-> 
+>
 > This can be useful if you need to select a frame within a block if your frames do not contain any **variable** to control the parsing flow.
 >
 > By default, **alias** is surrounded by colons and is placed as first element in the frame like `You have $[:no-money: no ## enough] money`. Aliases are not parsed into output.
@@ -195,7 +224,7 @@ PureParser parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
 
 parser.execute(formula, true, true);
-// "" // no alias activated, no variables set
+// "You have" // block empty, prefix slice remains
 
 parser.enableAlias("none");
 parser.execute(formula, true, true);
@@ -223,6 +252,7 @@ v2.0.0 renames configuration symbols in C/C++:
 - **C++:** replace `PureConfig` with `PureParserConfig`
 - **C:** replace `pure_config_set_default()` with `pure_parser_config_set_default()`
 - **Swift:** existing `PureParser()` code works unchanged; new APIs are `PureParserConfig`, `init(config:)`, and `reset()`
+- **Kotlin Multiplatform:** additive module `dev.bronenos.pureparser` — does not change Swift/C APIs. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
 
 ### Thread safety
 
@@ -234,7 +264,21 @@ v2.0.0 renames configuration symbols in C/C++:
 
 ### Extended execution API
 
-C++, C, and Swift provide additive `executeEx` APIs that return structured status and optional `error_offset` without changing the behavior of `execute()`. Statuses distinguish success, resolve errors, and parse errors.
+C++, C, Swift, and Kotlin provide additive `executeEx` APIs that return structured status and optional `error_offset` without changing the behavior of `execute()`. Statuses distinguish success, resolve errors, and parse errors.
+
+Swift:
+
+```
+let result = parser.executeEx("$name", collapseSpaces: true, resetOnFinish: true)
+// result.status == .resolveError when variable is unset
+```
+
+Kotlin:
+
+```
+val result = parser.executeEx("@name", collapseSpaces = true, resetOnFinish = true)
+// PureParserStatus.ResolveError when variable is unset
+```
 
 ### Escaping (opt-in)
 
@@ -248,11 +292,18 @@ make test_cpp
 make test_c
 swift test
 make asan          # ASan/UBSan C++ build
+
+# KMP (Gradle)
+./gradlew :pureparser:testDebugUnitTest :pureparser:jvmTest \
+  :pureparser:iosSimulatorArm64Test \
+  :pureparser:jsBrowserTest :pureparser:wasmJsBrowserTest
 ```
+
+iOS simulator tests require macOS and Xcode.
 
 ## Author and License
 
-bronenos <stan@potemkin.me>, 2019.
+bronenos [stan@potemkin.me](mailto:stan@potemkin.me), 2019-2026.
 
 PureParser is available under the MIT license.  
 See the LICENSE file for more info.
