@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name                  = 'PureParser'
-  s.version               = '2.0.0'
+  s.version               = '2.0.1'
   s.summary               = 'PureParser is a localization tool with condition-based markup language written in C++ with C and Swift wrappers.'
   s.description           = <<-DESC
 PureParser is a tool that was designed to simplify adopting localizable strings when many conditions can change how those strings should read.

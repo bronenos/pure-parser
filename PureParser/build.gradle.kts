@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "dev.bronenos"
-version = "2.0.0"
+version = "2.0.1"
 
 val repoRoot = rootProject.projectDir
 val nativeCppSources = listOf(

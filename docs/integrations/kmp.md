@@ -3,10 +3,10 @@
 Kotlin Multiplatform bindings for PureParser. The same C++ engine powers all targets; consumers do not build C++ themselves.
 
 **Package:** `dev.bronenos.pureparser`  
-**Maven coordinates:** `dev.bronenos:pureparser:2.0.0`  
+**Maven coordinates:** `dev.bronenos:pureparser:2.0.1`  
 **Gradle module:** `:pureparser` (directory `PureParser/`)
 
-> **Availability:** Maven artifacts are published to [GitHub Packages](https://github.com/bronenos/pure-parser/packages) when a maintainer pushes git tag `v2.0.0` (the release workflow publishes `dev.bronenos:pureparser:2.0.0`). Until then, use [includeBuild](#install-via-includebuild) or `publishToMavenLocal` for local development.
+> **Availability:** Maven artifacts are published to [GitHub Packages](https://github.com/bronenos/pure-parser/packages) when a maintainer pushes git tag `v2.0.1` (the release workflow publishes `dev.bronenos:pureparser:2.0.1`). Until then, use [includeBuild](#install-via-includebuild) or `publishToMavenLocal` for local development.
 
 ## Supported targets
 
@@ -82,7 +82,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("dev.bronenos:pureparser:2.0.0")
+            implementation("dev.bronenos:pureparser:2.0.1")
         }
     }
 }
@@ -101,7 +101,7 @@ includeBuild("../pure-parser") {
 }
 ```
 
-Use the same `implementation("dev.bronenos:pureparser:2.0.0")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
+Use the same `implementation("dev.bronenos:pureparser:2.0.1")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
 
 ## Usage
 
