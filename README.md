@@ -11,7 +11,7 @@ PureParser allows putting the basic logic into strings themselves to control the
 
 ## Install
 
-Git release tags use a `v` prefix (for example `v2.0.1`). Consumer version numbers stay semver without the prefix (`2.0.1`).
+Git release tags use a `v` prefix (for example `v2.0.2`). Consumer version numbers stay semver without the prefix (`2.0.2`).
 
 ### C++ static library
 
@@ -41,7 +41,7 @@ dependencies: [
 ]
 ```
 
-Then add `PureParser` as a dependency of your Swift target. Resolves from git tag `v2.0.1` as semver `2.0.1`.
+Then add `PureParser` as a dependency of your Swift target. Resolves from git tag `v2.0.2` as semver `2.0.2`.
 
 ### CocoaPods
 
@@ -49,12 +49,12 @@ Then add `PureParser` as a dependency of your Swift target. Resolves from git ta
 pod 'PureParser', '~> 2.0'
 ```
 
-`~> 2.0` allows any 2.x release (`>= 2.0`, `< 3.0`). Pin a specific patch with `pod 'PureParser', '2.0.1'`. The podspec sources from git tag `v2.0.1`.
+`~> 2.0` allows any 2.x release (`>= 2.0`, `< 3.0`). Pin a specific patch with `pod 'PureParser', '2.0.2'`. The podspec sources from git tag `v2.0.2`.
 
 ### Kotlin Multiplatform
 
 ```kotlin
-implementation("dev.bronenos:pureparser:2.0.1")
+implementation("dev.bronenos:pureparser:2.0.2")
 ```
 
 KMP artifacts are distributed through GitHub Packages once the version is published, so consumers must add the GitHub Packages Maven repository before resolving this dependency. Before a release is published, use the `includeBuild` flow in [docs/integrations/kmp.md](docs/integrations/kmp.md). The same guide covers repository credentials, web preload, and `PureParserConfig.kotlin`.
