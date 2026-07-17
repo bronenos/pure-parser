@@ -2,7 +2,7 @@
 //  PureParser.swift
 //  PureParser
 //
-//  Copyright © 2019 bronenos All rights reserved.
+//  Copyright © 2019-2026 bronenos All rights reserved.
 //  <For detailed info about how this parser works, please refer to README.md file>
 //
 
