@@ -11,7 +11,7 @@
 | Alias | `:` | Marks an aliased frame |
 | Escape | _(empty)_ | Disabled by default; set to `\` to enable |
 
-All tokens are configurable through `PureParserConfig` (C++/Swift/Kotlin) / `pure_parser_config_t`.
+All tokens are configurable through `PureParserConfig` (C++/Swift/Kotlin) / `pure_parser_config_t`. The examples below use the default tokens unless noted otherwise.
 
 ## Kotlin preset
 
@@ -19,17 +19,26 @@ For Kotlin Multiplatform, use `PureParserConfig.kotlin` (`elementToken = "@"`). 
 
 See [integrations/kmp.md](integrations/kmp.md) for KMP setup and examples.
 
+```kotlin
+val parser = PureParser(PureParserConfig.kotlin)
+val formula = "Hello @name @[:vip: from support ## from PureParser]"
+```
+
 ## Elements
 
 ```
 formula   ::= frame
 frame     ::= [ alias ] { slice | variable | block }
 alias     ::= ":" name ":"
-variable  ::= "$" identifier
-block     ::= "$" "[" frame { "##" frame } "]"
+variable  ::= elementToken identifier
+block     ::= elementToken blockOpener frame { separator frame } blockCloser
 slice     ::= plain text
 identifier ::= [A-Za-z_][A-Za-z0-9_]*
 ```
+
+With default tokens, `elementToken` is `$`, `blockOpener` is `[`, `blockCloser` is `]`, and `separator` is `##`, so `block` renders as `$[first ## second]`. With `PureParserConfig.kotlin`, `elementToken` is `@`, so the same block renders as `@[first ## second]`.
+
+The alias token is configurable too. With default tokens, aliases look like `:name:`. If `aliasToken = "~"`, the same alias is written as `~name~`.
 
 ## Resolution rules
 
@@ -39,7 +48,7 @@ identifier ::= [A-Za-z_][A-Za-z0-9_]*
 4. A **variable** is invalid unless it has an assigned value.
 5. `execute()` returns an empty string when the root frame cannot be resolved.
 6. `executeEx()` reports `ResolveError` in that case, and `error_offset` points at the offending top-level variable (or the aliased frame) when it can be located.
-7. Recoverable parse anomalies (for example an unclosed `$[`) are treated as literal text; `execute()` and `executeEx()` both return the produced output with `Success` when the root frame resolves.
+7. Recoverable parse anomalies (for example an unclosed `$[` with default tokens, or `@[` with the Kotlin preset) are treated as literal text; `execute()` and `executeEx()` both return the produced output with `Success` when the root frame resolves.
 
 ## Escaping (opt-in)
 
@@ -57,12 +66,14 @@ Escaped brackets are also ignored while matching block boundaries, so `$[literal
 
 Escaping is disabled when `escape_token` is empty, preserving backward compatibility.
 
+Escaping uses the configured tokens. For example, with `PureParserConfig.kotlin` and `escapeToken = "\\"`, `\@` emits a literal `@`.
+
 ## Edge cases
 
 | Input | Behavior |
 |-------|----------|
-| Unclosed `$[` | Treated as literal text |
-| Unassigned `$variable` | Invalid variable; may invalidate the parent frame |
+| Unclosed block, for example `$[` or `@[` | Treated as literal text |
+| Unassigned variable, for example `$variable` or `@variable` | Invalid variable; may invalidate the parent frame |
 | Inactive alias frame | Skipped inside a block |
 | `collapse_spaces = true` | Collapses repeated whitespace and trims ends |
 | `reset_on_finish = true` | Clears variables and aliases after execution |

@@ -1,9 +1,9 @@
 ## What is PureParser
 
-[Platform](https://cocoapods.org/pods/PureParser)
-[CI](https://github.com/bronenos/pure-parser/actions/workflows/ci.yml)
-[Version](https://cocoapods.org/pods/PureParser)
-[License](https://cocoapods.org/pods/PureParser)
+[![Platform](https://img.shields.io/cocoapods/p/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
+[![CI](https://github.com/bronenos/pure-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/bronenos/pure-parser/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/cocoapods/v/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
+[![License](https://img.shields.io/cocoapods/l/PureParser.svg?style=flat)](https://cocoapods.org/pods/PureParser)
 
 PureParser is a tool that was designed to simplify adopting localizable strings when many conditions can change how those strings should read.
 
@@ -33,9 +33,13 @@ After that, please check the `build` folder for `pure_parser.a` and `pure_parser
 
 ### Swift Package Manager
 
+```swift
+dependencies: [
+    .package(url: "https://github.com/bronenos/pure-parser.git", from: "2.0.0")
+]
 ```
-https://github.com/bronenos/pure-parser.git
-```
+
+Then add `PureParser` as a dependency of your Swift target.
 
 ### CocoaPods
 
@@ -47,24 +51,24 @@ pod 'PureParser', '~> 2.0'
 
 ### Kotlin Multiplatform
 
-```
+```kotlin
 implementation("dev.bronenos:pureparser:2.0.0")
 ```
 
-See [docs/integrations/kmp.md](docs/integrations/kmp.md) for GitHub Packages setup, web preload, and `PureParserConfig.kotlin`.
+KMP artifacts are distributed through GitHub Packages once the version is published, so consumers must add the GitHub Packages Maven repository before resolving this dependency. Before a release is published, use the `includeBuild` flow in [docs/integrations/kmp.md](docs/integrations/kmp.md). The same guide covers repository credentials, web preload, and `PureParserConfig.kotlin`.
 
 ## Usage
 
 ### C++ example
 
-```
+```cpp
 PureParser parser;
 const std::string formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
 
 parser.enableAlias("one");
 parser.enableAlias("expiring");
 parser.assignVariable("date", "11/11/19");
-parser.execute(formula, true, true);
+const std::string output = parser.execute(formula, true, true);
 ```
 
 > You have one coupon expiring on 11/11/19
@@ -74,7 +78,7 @@ and run them by `make cpp_run`
 
 ### C example
 
-```
+```c
 pure_parser_config_t config;
 pure_parser_t parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
@@ -87,8 +91,12 @@ pure_parser_enable_alias(&parser, "expiring");
 pure_parser_assign_var(&parser, "date", "11/11/19");
 
 char *result_buff = NULL;
-size_t result_len = 0;
+unsigned long result_len = 0;
 pure_parser_execute(&parser, formula, true, true, &result_buff, &result_len);
+
+// use result_buff / result_len
+pure_parser_free_output(result_buff);
+pure_parser_destroy(&parser);
 ```
 
 > You have one coupon expiring on 11/11/19
@@ -98,21 +106,21 @@ and run them by `make c_run`
 
 ### Swift example
 
-```
+```swift
 let parser = PureParser()
 let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
 
 parser.activate(alias: "one", true)
 parser.activate(alias: "expiring", true)
 parser.assign(variable: "date", value: "11/11/19")
-parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
+let output = parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
 ```
 
 > You have one coupon expiring on 11/11/19
 
 Custom configuration and manual reset:
 
-```
+```swift
 let config = PureParserConfig(
     elementToken: "@",
     blockOpenerToken: "{",
@@ -133,14 +141,14 @@ and run them by `make swift_run`
 
 ### Kotlin example
 
-```
+```kotlin
 val parser = PureParser(PureParserConfig.kotlin)
 val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
 
 parser.activate(alias = "one", enabled = true)
 parser.activate(alias = "expiring", enabled = true)
 parser.assign(variable = "date", value = "11/11/19")
-parser.execute(formula, collapseSpaces = true, resetOnFinish = true)
+val output = parser.execute(formula, collapseSpaces = true, resetOnFinish = true)
 ```
 
 > You have one coupon expiring on 11/11/19
@@ -156,7 +164,7 @@ Let's take a closer look.
 
 > Frame is a portion of text to be parsed that can contain any logical elements, if needed.
 
-```
+```cpp
 PureParser parser;
 const char *formula = "Hello world";
 
@@ -170,7 +178,7 @@ parser.execute(formula, true, true);
 >
 > By default, variables start with a dollar sign like `$variableName`.
 
-```
+```cpp
 PureParser parser;
 const char *formula = "You saved the photo into folder '$folder'.";
 
@@ -187,7 +195,7 @@ parser.execute(formula, true, true);
 >
 > By default, blocks start with a dollar sign and surround their frames between separators by square brackets like `$[first frame ## second frame ## third frame]`.
 
-```
+```cpp
 PureParser parser;
 const char *formula = "You saved the photo into $[folder '$folder' ## default folder].";
 
@@ -199,7 +207,7 @@ parser.execute(formula, true, true);
 // "You saved the photo into folder 'Family'."
 ```
 
-```
+```cpp
 PureParser parser;
 const char *formula = "You saved the photo $[into folder '$folder'].";
 
@@ -219,7 +227,7 @@ parser.execute(formula, true, true);
 >
 > By default, **alias** is surrounded by colons and is placed as first element in the frame like `You have $[:no-money: no ## enough] money`. Aliases are not parsed into output.
 
-```
+```cpp
 PureParser parser;
 const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
 
@@ -250,7 +258,7 @@ parser.execute(formula, true, true);
 v2.0.0 renames configuration symbols in C/C++:
 
 - **C++:** replace `PureConfig` with `PureParserConfig`
-- **C:** replace `pure_config_set_default()` with `pure_parser_config_set_default()`
+- **C:** use the v2 default-config initializer `pure_parser_config_set_default()`
 - **Swift:** existing `PureParser()` code works unchanged; new APIs are `PureParserConfig`, `init(config:)`, and `reset()`
 - **Kotlin Multiplatform:** additive module `dev.bronenos.pureparser` — does not change Swift/C APIs. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
 
@@ -287,19 +295,20 @@ Escaping is disabled by default. Set `escape_token` in `PureParserConfig` / `pur
 ### Tests
 
 ```bash
-make test          # C++, C, and Swift tests
+# Legacy C/C++/Swift tests
+make test
 make test_cpp
 make test_c
 swift test
-make asan          # ASan/UBSan C++ build
+make asan
 
-# KMP (Gradle)
+# KMP local matrix
 ./gradlew :pureparser:testDebugUnitTest :pureparser:jvmTest \
   :pureparser:iosSimulatorArm64Test \
   :pureparser:jsBrowserTest :pureparser:wasmJsBrowserTest
 ```
 
-iOS simulator tests require macOS and Xcode.
+iOS simulator tests require macOS and Xcode. The current GitHub Actions workflow runs the legacy C/C++/Swift jobs; run the KMP matrix locally or add KMP jobs to CI before relying on CI-only verification.
 
 ## Author and License
 

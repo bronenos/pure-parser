@@ -6,7 +6,7 @@ Kotlin Multiplatform bindings for PureParser. The same C++ engine powers all tar
 **Maven coordinates:** `dev.bronenos:pureparser:2.0.0`  
 **Gradle module:** `:pureparser` (directory `PureParser/`)
 
-> **Availability:** Maven artifacts are published to [GitHub Packages](https://github.com/bronenos/pure-parser/packages) after release tag `2.0.0`. Until then, use [includeBuild](#install-via-includebuild) for local development.
+> **Availability:** Maven artifacts are available from [GitHub Packages](https://github.com/bronenos/pure-parser/packages) after `2.0.0` is published. This repository has Gradle publishing configured for GitHub Packages; until a maintainer publishes the package manually or through a release workflow, use [includeBuild](#install-via-includebuild) or `publishToMavenLocal` for local development.
 
 ## Supported targets
 
@@ -24,6 +24,11 @@ Kotlin Multiplatform bindings for PureParser. The same C++ engine powers all tar
 In the consumer `settings.gradle.kts`:
 
 ```kotlin
+val gprUser = providers.gradleProperty("gpr.user")
+    .orElse(providers.environmentVariable("GPR_USER"))
+val gprKey = providers.gradleProperty("gpr.key")
+    .orElse(providers.environmentVariable("GPR_KEY"))
+
 dependencyResolutionManagement {
     repositories {
         google()
@@ -31,8 +36,8 @@ dependencyResolutionManagement {
         maven {
             url = uri("https://maven.pkg.github.com/bronenos/pure-parser")
             credentials {
-                username = providers.gradleProperty("gpr.user").get()
-                password = providers.gradleProperty("gpr.key").get()
+                username = gprUser.orNull
+                password = gprKey.orNull
             }
         }
     }
@@ -49,6 +54,13 @@ gpr.key=YOUR_GITHUB_PAT
 ```
 
 Create a [Personal Access Token](https://github.com/settings/tokens) with scope **`read:packages`**.
+
+Alternatively, set environment variables:
+
+```bash
+export GPR_USER=YOUR_GITHUB_USERNAME
+export GPR_KEY=YOUR_GITHUB_PAT
+```
 
 | Property | Meaning |
 |----------|---------|
@@ -78,7 +90,7 @@ kotlin {
 
 ## Install via includeBuild
 
-For local development without Maven, in the consumer `settings.gradle.kts`:
+For local development without Maven or before the GitHub Packages artifact is published, in the consumer `settings.gradle.kts`:
 
 ```kotlin
 includeBuild("../pure-parser") {
@@ -89,7 +101,7 @@ includeBuild("../pure-parser") {
 }
 ```
 
-Use the same `implementation("dev.bronenos:pureparser:2.0.0")` declaration in `commonMain`.
+Use the same `implementation("dev.bronenos:pureparser:2.0.0")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
 
 ## Usage
 
@@ -153,6 +165,44 @@ runTest {
 
 Prebuilt `pure_parser.wasm` and JS glue ship inside the library resources. Consumers do **not** need Emscripten (emsdk).
 
+## Consumer smoke test
+
+After adding the dependency, verify the shared module with a small common test:
+
+```kotlin
+import dev.bronenos.pureparser.PureParser
+import dev.bronenos.pureparser.PureParserConfig
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class PureParserSmokeTest {
+    @Test
+    fun readmeCouponExample() {
+        val parser = PureParser(PureParserConfig.kotlin)
+        val formula =
+            "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
+
+        parser.activate(alias = "one", enabled = true)
+        parser.activate(alias = "expiring", enabled = true)
+        parser.assign(variable = "date", value = "11/11/19")
+
+        assertEquals(
+            "You have one coupon expiring on 11/11/19",
+            parser.execute(formula, collapseSpaces = true, resetOnFinish = true),
+        )
+    }
+}
+```
+
+For web tests, call `PureParserWeb.preload()` before creating `PureParser`.
+
+## Consumer requirements
+
+- Android consumers use the packaged Android native library; they do not compile the C++ core manually.
+- JVM consumers load prebuilt natives from the JAR; they do not need to set `java.library.path`.
+- Web consumers receive prebuilt `pure_parser.wasm` and JS glue from resources; they do not need Emscripten (emsdk).
+- iOS consumers need the usual Kotlin/Native toolchain for their KMP project, but not a separate CocoaPods dependency on `PureParser`.
+
 ## Thread safety
 
 `PureParser` is **not thread-safe**. Use one instance per thread or provide external synchronization.
@@ -167,6 +217,15 @@ These are separate distribution paths:
 | KMP Maven / includeBuild | Shared Kotlin modules (`PureParser/`) |
 
 Do not add the `PureParser` CocoaPod when consuming the KMP library from a shared Kotlin module.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---------|--------------|-----|
+| `401 Unauthorized` while resolving `dev.bronenos:pureparser` | Missing or invalid GitHub Packages credentials | Set `gpr.user` / `gpr.key` in `~/.gradle/gradle.properties` or `GPR_USER` / `GPR_KEY` environment variables. Ensure the PAT has `read:packages`. |
+| `404 Not Found` from GitHub Packages | Package version is not published yet, or the token cannot access the package | Check [GitHub Packages](https://github.com/bronenos/pure-parser/packages), verify the version, and confirm token access to `bronenos/pure-parser`. |
+| `IllegalStateException` on JS/Wasm when creating `PureParser` | Web runtime was not loaded | Call `PureParserWeb.preload()` before the first parser instance. |
+| Kotlin string interpolation errors with `$name` | Using default `$` DSL token in Kotlin source | Use `PureParserConfig.kotlin` and `@name` / `@[...]` formulas, or escape `$` in Kotlin strings. |
 
 ## Tests
 

@@ -21,6 +21,7 @@ sequenceDiagram
 - The caller **must** release memory with `pure_parser_free_output()` or `pure_result_free()`.
 - When the result is empty, `output` is set to `NULL`.
 - `pure_parser_destroy()` must be called exactly once for each successful `pure_parser_init()`.
+- Output lengths and error offsets use `unsigned long`, matching `pure_parser.h`.
 
 ## Thread safety
 
@@ -41,7 +42,7 @@ char *output = NULL;
 unsigned long output_len = 0;
 pure_parser_execute(&parser, "Hello, $name", true, true, &output, &output_len);
 
-// use output
+// use output / output_len
 pure_parser_free_output(output);
 pure_parser_destroy(&parser);
 ```
@@ -60,6 +61,8 @@ if (status == PURE_PARSER_STATUS_SUCCESS) {
 
 pure_result_free(&result);
 ```
+
+`pure_result_free()` releases `result.output` when it is non-empty. Do not also call `pure_parser_free_output(result.output)` for the same result.
 
 ## Status codes
 
@@ -95,6 +98,11 @@ v2.0.0 introduces source-breaking renames:
 | v1.x | v2.0.0 |
 |------|--------|
 | C++ `PureConfig` | `PureParserConfig` |
-| C `pure_config_set_default()` | `pure_parser_config_set_default()` |
+| C default-config initializer | `pure_parser_config_set_default()` |
 
 Recompile all C/C++ consumers when upgrading to v2.0.0. Swift callers using only `PureParser()` remain source-compatible; new APIs (`PureParserConfig`, `reset()`) are additive.
+
+## See also
+
+- [README](../README.md) — install and quick examples for C, C++, Swift, and Kotlin.
+- [Grammar](grammar.md) — DSL tokens, blocks, aliases, escaping, and resolution rules.
