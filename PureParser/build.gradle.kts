@@ -1,11 +1,15 @@
-plugins {
-    kotlin("multiplatform")
-    id("com.android.library")
-}
-
 import org.gradle.internal.os.OperatingSystem
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.konan.target.Family
+
+plugins {
+    kotlin("multiplatform")
+    id("com.android.library")
+    id("maven-publish")
+}
+
+group = "dev.bronenos"
+version = "2.0.0"
 
 val repoRoot = rootProject.projectDir
 val nativeCppSources = listOf(
@@ -13,6 +17,7 @@ val nativeCppSources = listOf(
     repoRoot.resolve("cpp_src/PureParser.cpp"),
     repoRoot.resolve("c_wrapper/pure_parser.cpp"),
 )
+
 val hostJniOutputDir = layout.buildDirectory.dir("host-jni")
 val hostJniLibraryName = when {
     OperatingSystem.current().isMacOsX -> "libpureparser.dylib"
@@ -31,6 +36,7 @@ kotlin {
     }
 
     androidTarget {
+        publishLibraryVariants("release")
         compilations.all {
             compileTaskProvider.configure {
                 compilerOptions {
@@ -352,6 +358,23 @@ if (hostJniLibraryName != null) {
             tasks.named<Test>(taskName) {
                 dependsOn(buildHostJniForUnitTests)
                 systemProperty("java.library.path", hostJniOutputDir.get().asFile.absolutePath)
+            }
+        }
+    }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/bronenos/pure-parser")
+            credentials {
+                username = project.findProperty("gpr.user") as String?
+                    ?: System.getenv("GITHUB_ACTOR")
+                    ?: System.getenv("GPR_USER")
+                password = project.findProperty("gpr.key") as String?
+                    ?: System.getenv("GITHUB_TOKEN")
+                    ?: System.getenv("GPR_KEY")
             }
         }
     }

@@ -11,6 +11,8 @@ PureParser allows putting the basic logic into strings themselves to control the
 
 ## Install
 
+Git release tags use a `v` prefix (for example `v2.0.0`). Consumer version numbers stay semver without the prefix (`2.0.0`).
+
 ### C++ static library
 
 ```
@@ -39,7 +41,7 @@ dependencies: [
 ]
 ```
 
-Then add `PureParser` as a dependency of your Swift target.
+Then add `PureParser` as a dependency of your Swift target. Resolves from git tag `v2.0.0` as semver `2.0.0`.
 
 ### CocoaPods
 
@@ -47,7 +49,7 @@ Then add `PureParser` as a dependency of your Swift target.
 pod 'PureParser', '~> 2.0'
 ```
 
-`~> 2.0` allows any 2.x release (`>= 2.0`, `< 3.0`). Pin a specific patch with `pod 'PureParser', '2.0.0'` or a git tag.
+`~> 2.0` allows any 2.x release (`>= 2.0`, `< 3.0`). Pin a specific patch with `pod 'PureParser', '2.0.0'`. The podspec sources from git tag `v2.0.0`.
 
 ### Kotlin Multiplatform
 

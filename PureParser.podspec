@@ -10,7 +10,7 @@ PureParser is a tool that was designed to simplify adopting localizable strings 
   s.homepage              = 'https://github.com/bronenos/pure-parser'
   s.license               = { :type => 'MIT', :file => 'LICENSE' }
 
-  s.source                = { :git => 'https://github.com/bronenos/pure-parser.git', :tag => s.version.to_s }
+  s.source                = { :git => 'https://github.com/bronenos/pure-parser.git', :tag => "v#{s.version}" }
   s.source_files          = 'cpp_src/*.hpp', 'cpp_src/PureScanner.cpp', 'cpp_src/PureParser.cpp', 'c_wrapper/*.{hpp,h}', 'c_wrapper/pure_parser.cpp', 'swift_wrapper/PureParser.swift'
   s.public_header_files   = 'c_wrapper/pure_parser.h'
   s.private_header_files  = 'cpp_src/*.hpp'

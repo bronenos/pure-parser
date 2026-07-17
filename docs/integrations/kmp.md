@@ -6,7 +6,7 @@ Kotlin Multiplatform bindings for PureParser. The same C++ engine powers all tar
 **Maven coordinates:** `dev.bronenos:pureparser:2.0.0`  
 **Gradle module:** `:pureparser` (directory `PureParser/`)
 
-> **Availability:** Maven artifacts are available from [GitHub Packages](https://github.com/bronenos/pure-parser/packages) after `2.0.0` is published. This repository has Gradle publishing configured for GitHub Packages; until a maintainer publishes the package manually or through a release workflow, use [includeBuild](#install-via-includebuild) or `publishToMavenLocal` for local development.
+> **Availability:** Maven artifacts are published to [GitHub Packages](https://github.com/bronenos/pure-parser/packages) when a maintainer pushes git tag `v2.0.0` (the release workflow publishes `dev.bronenos:pureparser:2.0.0`). Until then, use [includeBuild](#install-via-includebuild) or `publishToMavenLocal` for local development.
 
 ## Supported targets
 
