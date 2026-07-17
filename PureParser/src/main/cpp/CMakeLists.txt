@@ -21,3 +21,7 @@ target_include_directories(
 )
 
 target_compile_features(pure_parser PRIVATE cxx_std_17)
+
+set_target_properties(pure_parser PROPERTIES OUTPUT_NAME pureparser)
+
+set_target_properties(pure_parser PROPERTIES OUTPUT_NAME pureparser)

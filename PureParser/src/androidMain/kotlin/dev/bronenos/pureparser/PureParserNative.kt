@@ -8,7 +8,7 @@ internal data class NativeExecuteResult(
 
 internal object PureParserNative {
     init {
-        System.loadLibrary("pure_parser")
+        System.loadLibrary("pureparser")
     }
 
     @JvmStatic

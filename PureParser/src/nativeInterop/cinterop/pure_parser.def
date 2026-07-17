@@ -1,4 +1,4 @@
 headers = pure_parser.h
 headerFilter = pure_parser.h
-staticLibraries = libpure_parser.a
+staticLibraries = libpureparser.a
 linkerOpts = -lc++

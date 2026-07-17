@@ -47,9 +47,9 @@ detect_host_platform() {
 
 library_name_for_platform() {
     case "$1" in
-        windows-x64) echo "pure_parser.dll" ;;
-        macos-*) echo "libpure_parser.dylib" ;;
-        linux-x64) echo "libpure_parser.so" ;;
+        windows-x64) echo "pureparser.dll" ;;
+        macos-*) echo "libpureparser.dylib" ;;
+        linux-x64) echo "libpureparser.so" ;;
         *) echo "Unsupported platform: $1" >&2; exit 1 ;;
     esac
 }

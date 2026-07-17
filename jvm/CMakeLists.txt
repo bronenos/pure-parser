@@ -40,6 +40,8 @@ target_include_directories(
 
 target_compile_features(pure_parser PRIVATE cxx_std_17)
 
+set_target_properties(pure_parser PROPERTIES OUTPUT_NAME pureparser)
+
 if(APPLE)
     if(CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64")
         set_target_properties(pure_parser PROPERTIES OSX_ARCHITECTURES x86_64)

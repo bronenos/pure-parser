@@ -65,8 +65,8 @@ internal object NativeLibraryLoader {
     }
 
     private fun libraryFileNameFor(platformId: String): String = when {
-        platformId.startsWith("windows") -> "pure_parser.dll"
-        platformId.startsWith("macos") -> "libpure_parser.dylib"
-        else -> "libpure_parser.so"
+        platformId.startsWith("windows") -> "pureparser.dll"
+        platformId.startsWith("macos") -> "libpureparser.dylib"
+        else -> "libpureparser.so"
     }
 }

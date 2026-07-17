@@ -15,8 +15,8 @@ val nativeCppSources = listOf(
 )
 val hostJniOutputDir = layout.buildDirectory.dir("host-jni")
 val hostJniLibraryName = when {
-    OperatingSystem.current().isMacOsX -> "libpure_parser.dylib"
-    OperatingSystem.current().isLinux -> "libpure_parser.so"
+    OperatingSystem.current().isMacOsX -> "libpureparser.dylib"
+    OperatingSystem.current().isLinux -> "libpureparser.so"
     else -> null
 }
 
@@ -122,7 +122,7 @@ kotlin {
             else -> error("Unsupported iOS SDK: $sdk")
         }
         val nativeLibDir = layout.buildDirectory.dir("ios-native/$targetName")
-        val nativeLibFile = nativeLibDir.map { it.file("libpure_parser.a") }
+        val nativeLibFile = nativeLibDir.map { it.file("libpureparser.a") }
         val nativeLibTaskName = "build${targetName.replaceFirstChar { char -> char.uppercase() }}NativeLib"
 
         val buildNativeLib = tasks.register<Exec>(nativeLibTaskName) {
@@ -154,7 +154,7 @@ kotlin {
                 """
                 set -euo pipefail
                 $compileCommands
-                xcrun ar rcs "$outPath/libpure_parser.a" $objPath/*.o
+                xcrun ar rcs "$outPath/libpureparser.a" $objPath/*.o
                 """.trimIndent(),
             )
         }
@@ -348,9 +348,11 @@ if (hostJniLibraryName != null) {
     }
 
     afterEvaluate {
-        tasks.named<Test>("testDebugUnitTest") {
-            dependsOn(buildHostJniForUnitTests)
-            systemProperty("java.library.path", hostJniOutputDir.get().asFile.absolutePath)
+        listOf("testDebugUnitTest", "testReleaseUnitTest").forEach { taskName ->
+            tasks.named<Test>(taskName) {
+                dependsOn(buildHostJniForUnitTests)
+                systemProperty("java.library.path", hostJniOutputDir.get().asFile.absolutePath)
+            }
         }
     }
 }
