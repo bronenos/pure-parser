@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "dev.bronenos"
-version = providers.gradleProperty("releaseVersion").getOrElse("3.0.0")
+version = providers.gradleProperty("releaseVersion").getOrElse("3.0.1")
 
 val repoRoot = rootProject.projectDir
 val nativeCppSources = listOf(

@@ -43,6 +43,9 @@ jobs:
           path: PureParser/src/jvmMain/resources/natives/linux-x64
 
       - uses: android-actions/setup-android@v3
+        with:
+          # Override the action default: legacy SDK 'tools' is no longer available.
+          packages: 'platform-tools platforms;android-35 cmake;3.22.1'
 
       - name: Check native and browser runtimes
         env:
