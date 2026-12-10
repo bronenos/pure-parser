@@ -12,6 +12,7 @@ xcuserdata/
 /jvm/build
 
 .idea
+/.vscode/
 
 .cursor/
 
