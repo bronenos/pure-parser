@@ -90,7 +90,7 @@ static void test_Variable(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "Hello, $name";
+    const char *formula = "Hello, &name";
     pure_parser_assign_var(&parser, "name", "Stan");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
     pure_parser_destroy(&parser);
@@ -108,7 +108,7 @@ static void test_VariableAndBlockWithVariable(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "Please wait, $name: we're calling $[$anotherName ## another guy]";
+    const char *formula = "Please wait, &name: we're calling &[&anotherName ## another guy]";
     pure_parser_assign_var(&parser, "name", "Stan");
     pure_parser_assign_var(&parser, "anotherName", "Paul");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
@@ -128,7 +128,7 @@ static void test_VariableAndBlockWithPlain(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "Please wait, $name: we're calling $[$anotherName ## another guy]";
+    const char *formula = "Please wait, &name: we're calling &[&anotherName ## another guy]";
     pure_parser_assign_var(&parser, "name", "Stan");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
     pure_parser_destroy(&parser);
@@ -146,7 +146,7 @@ static void test_BlockWithRich(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "Congrats! You saved it $[in folder '$folder'].";
+    const char *formula = "Congrats! You saved it &[in folder '&folder'].";
     pure_parser_assign_var(&parser, "folder", "Documents");
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
     pure_parser_destroy(&parser);
@@ -164,7 +164,7 @@ static void test_InactiveBlock(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "Congrats! You saved it $[in folder '$folder'].";
+    const char *formula = "Congrats! You saved it &[in folder '&folder'].";
     pure_parser_execute(&parser, formula, true, true, &meta->output, NULL);
     pure_parser_destroy(&parser);
     
@@ -181,7 +181,7 @@ static void test_ComplexActiveAlias(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time";
+    const char *formula = "&[Agent &creatorName ## You] changed reminder &[«&comment»] &[:target: for &[&targetName ## you]] on &date at &time";
     pure_parser_assign_var(&parser, "comment", "Check his payment");
     pure_parser_assign_var(&parser, "date", "today");
     pure_parser_assign_var(&parser, "time", "11:30 AM");
@@ -204,7 +204,7 @@ static void test_ComplexInactiveAlias(example_meta_t *meta) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
     
-    const char *formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time";
+    const char *formula = "&[Agent &creatorName ## You] changed reminder &[«&comment»] &[:target: for &[&targetName ## you]] on &date at &time";
     pure_parser_assign_var(&parser, "comment", "Check his payment");
     pure_parser_assign_var(&parser, "date", "today");
     pure_parser_assign_var(&parser, "time", "11:30 AM");

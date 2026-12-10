@@ -8,7 +8,7 @@ class PureParserAndroidTests {
     @Test
     fun resetClearsStateForNextExecution() = runParserTest {
         val parser = PureParser(PureParserConfig.kotlin)
-        val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons]"
+        val formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons]"
 
         parser.activate(alias = "one", enabled = true)
         assertEquals(

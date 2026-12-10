@@ -10,13 +10,13 @@ final class PureParserTests: XCTestCase {
     func testRegressionVariable() {
         let parser = PureParser()
         parser.assign(variable: "name", value: "Stan")
-        XCTAssertEqual(parser.execute("Hello, $name", collapseSpaces: true, resetOnFinish: true), "Hello, Stan")
+        XCTAssertEqual(parser.execute("Hello, &name", collapseSpaces: true, resetOnFinish: true), "Hello, Stan")
     }
 
     func testExecuteExSuccess() {
         let parser = PureParser()
         parser.assign(variable: "name", value: "Stan")
-        let result = parser.executeEx("Hello, $name", collapseSpaces: true, resetOnFinish: true)
+        let result = parser.executeEx("Hello, &name", collapseSpaces: true, resetOnFinish: true)
         XCTAssertEqual(result.status, .success)
         XCTAssertEqual(result.output, "Hello, Stan")
         XCTAssertNil(result.errorOffset)
@@ -24,28 +24,28 @@ final class PureParserTests: XCTestCase {
 
     func testExecuteExResolveError() {
         let parser = PureParser()
-        let result = parser.executeEx("$name", collapseSpaces: true, resetOnFinish: true)
+        let result = parser.executeEx("&name", collapseSpaces: true, resetOnFinish: true)
         XCTAssertEqual(result.status, .resolveError)
         XCTAssertEqual(result.output, "")
     }
 
     func testExecuteExUnclosedBlockStillSucceeds() {
         let parser = PureParser()
-        let result = parser.executeEx("ok $[unterminated", collapseSpaces: false, resetOnFinish: true)
+        let result = parser.executeEx("ok &[unterminated", collapseSpaces: false, resetOnFinish: true)
         XCTAssertEqual(result.status, .success)
-        XCTAssertEqual(result.output, "ok $[unterminated")
+        XCTAssertEqual(result.output, "ok &[unterminated")
         XCTAssertNil(result.errorOffset)
     }
 
     func testInactiveBlock() {
         let parser = PureParser()
-        let output = parser.execute("Congrats! You saved it $[in folder '$folder'].", collapseSpaces: true, resetOnFinish: true)
+        let output = parser.execute("Congrats! You saved it &[in folder '&folder'].", collapseSpaces: true, resetOnFinish: true)
         XCTAssertEqual(output, "Congrats! You saved it.")
     }
 
     func testComplexAlias() {
         let parser = PureParser()
-        let formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time"
+        let formula = "&[Agent &creatorName ## You] changed reminder &[«&comment»] &[:target: for &[&targetName ## you]] on &date at &time"
         parser.assign(variable: "comment", value: "Check his payment")
         parser.assign(variable: "date", value: "today")
         parser.assign(variable: "time", value: "11:30 AM")
@@ -57,7 +57,7 @@ final class PureParserTests: XCTestCase {
     func testUnicodeValue() {
         let parser = PureParser()
         parser.assign(variable: "greeting", value: "Привет")
-        XCTAssertEqual(parser.execute("$greeting, world", collapseSpaces: true, resetOnFinish: true), "Привет, world")
+        XCTAssertEqual(parser.execute("&greeting, world", collapseSpaces: true, resetOnFinish: true), "Привет, world")
     }
 
     func testCollapseSpaces() {
@@ -69,24 +69,24 @@ final class PureParserTests: XCTestCase {
     func testResetAfterResolveError() {
         let parser = PureParser()
         parser.assign(variable: "x", value: "1")
-        let failed = parser.executeEx("$missing", collapseSpaces: true, resetOnFinish: true)
+        let failed = parser.executeEx("&missing", collapseSpaces: true, resetOnFinish: true)
         XCTAssertEqual(failed.status, .resolveError)
-        let afterReset = parser.executeEx("$x", collapseSpaces: true, resetOnFinish: false)
+        let afterReset = parser.executeEx("&x", collapseSpaces: true, resetOnFinish: false)
         XCTAssertEqual(afterReset.status, .resolveError)
     }
 
     func testNestedBlockUnclosedStillSucceeds() {
         let parser = PureParser()
-        let result = parser.executeEx("ok $[$[unclosed", collapseSpaces: false, resetOnFinish: true)
+        let result = parser.executeEx("ok &[&[unclosed", collapseSpaces: false, resetOnFinish: true)
         XCTAssertEqual(result.status, .success)
         XCTAssertNil(result.errorOffset)
     }
 
     func testDigitFirstNotVariable() {
         let parser = PureParser()
-        XCTAssertEqual(parser.execute("$1name", collapseSpaces: true, resetOnFinish: true), "$1name")
+        XCTAssertEqual(parser.execute("&1name", collapseSpaces: true, resetOnFinish: true), "&1name")
         parser.assign(variable: "name1", value: "Ada")
-        XCTAssertEqual(parser.execute("$name1", collapseSpaces: true, resetOnFinish: true), "Ada")
+        XCTAssertEqual(parser.execute("&name1", collapseSpaces: true, resetOnFinish: true), "Ada")
     }
 
     func testCustomTokens() {
@@ -108,7 +108,7 @@ final class PureParserTests: XCTestCase {
 
     func testEscapeToken() {
         let config = PureParserConfig(
-            elementToken: "$",
+            elementToken: "&",
             blockOpenerToken: "[",
             blockCloserToken: "]",
             separatorToken: "##",
@@ -118,14 +118,14 @@ final class PureParserTests: XCTestCase {
 
         let parser = PureParser(config: config)
         XCTAssertEqual(
-            parser.execute("Literal \\$ sign", collapseSpaces: true, resetOnFinish: true),
-            "Literal $ sign"
+            parser.execute("Literal \\& sign", collapseSpaces: true, resetOnFinish: true),
+            "Literal & sign"
         )
     }
 
     func testReadmeCouponAliases() {
         let parser = PureParser()
-        let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]"
+        let formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons]"
 
         XCTAssertEqual(parser.execute(formula, collapseSpaces: true, resetOnFinish: true), "You have")
 
@@ -142,13 +142,13 @@ final class PureParserTests: XCTestCase {
     func testReset() {
         let parser = PureParser()
         parser.assign(variable: "x", value: "1")
-        XCTAssertEqual(parser.execute("value=$x", collapseSpaces: true, resetOnFinish: true), "value=1")
+        XCTAssertEqual(parser.execute("value=&x", collapseSpaces: true, resetOnFinish: true), "value=1")
 
         parser.assign(variable: "x", value: "2")
-        XCTAssertEqual(parser.execute("value=$x", collapseSpaces: true, resetOnFinish: false), "value=2")
+        XCTAssertEqual(parser.execute("value=&x", collapseSpaces: true, resetOnFinish: false), "value=2")
 
         parser.reset()
-        XCTAssertEqual(parser.execute("$[fallback ## $x]", collapseSpaces: true, resetOnFinish: true), "fallback")
+        XCTAssertEqual(parser.execute("&[fallback ## &x]", collapseSpaces: true, resetOnFinish: true), "fallback")
     }
 }
 

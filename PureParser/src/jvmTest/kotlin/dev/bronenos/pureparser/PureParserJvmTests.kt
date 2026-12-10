@@ -14,7 +14,7 @@ class PureParserJvmTests {
             parser.assign(variable = "name", value = "JVM")
             assertEquals(
                 "Hello, JVM",
-                parser.execute("Hello, @name", collapseSpaces = true, resetOnFinish = true),
+                parser.execute("Hello, &name", collapseSpaces = true, resetOnFinish = true),
             )
         } finally {
             if (original != null) {

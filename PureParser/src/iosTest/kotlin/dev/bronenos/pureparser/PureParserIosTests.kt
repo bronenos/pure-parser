@@ -9,7 +9,7 @@ class PureParserIosTests {
     fun iosSmokeReadmeCoupon() = runParserTest {
         val parser = PureParser(PureParserConfig.kotlin)
         val formula =
-            "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
+            "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
         parser.activate(alias = "one", enabled = true)
         parser.activate(alias = "expiring", enabled = true)

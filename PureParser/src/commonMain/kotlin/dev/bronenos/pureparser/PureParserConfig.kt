@@ -3,9 +3,7 @@ package dev.bronenos.pureparser
 /**
  * Parser token configuration.
  *
- * Two presets are provided:
- * - [standard] matches C API v2.0 `pure_parser_config_set_default()` (`$`, `[`, `]`, `##`, `:`).
- * - [kotlin] uses `@` as the element token so Kotlin string literals avoid `$` interpolation.
+ * [standard] and [kotlin] match `pure_parser_config_set_default()`.
  */
 data class PureParserConfig(
     val elementToken: String,
@@ -17,7 +15,7 @@ data class PureParserConfig(
 ) {
     companion object {
         val standard: PureParserConfig = PureParserConfig(
-            elementToken = "$",
+            elementToken = "&",
             blockOpenerToken = "[",
             blockCloserToken = "]",
             separatorToken = "##",
@@ -25,9 +23,7 @@ data class PureParserConfig(
             escapeToken = null,
         )
 
-        /** Kotlin-friendly preset: same tokens as [standard] except `elementToken = "@"`. */
-        val kotlin: PureParserConfig = standard.copy(
-            elementToken = "@",
-        )
+        /** Source-compatible preset name; identical to [standard] since 3.0. */
+        val kotlin: PureParserConfig = standard
     }
 }

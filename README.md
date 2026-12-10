@@ -11,7 +11,7 @@ PureParser allows putting the basic logic into strings themselves to control the
 
 ## Install
 
-Git release tags use a `v` prefix (for example `v2.0.2`). Consumer version numbers stay semver without the prefix (`2.0.2`).
+Git release tags use a `v` prefix (for example `v3.0.0`). Consumer version numbers stay semver without the prefix (`3.0.0`).
 
 ### C++ static library
 
@@ -37,24 +37,24 @@ After that, please check the `build` folder for `pure_parser.a` and `pure_parser
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/bronenos/pure-parser.git", from: "2.0.0")
+    .package(url: "https://github.com/bronenos/pure-parser.git", from: "3.0.0")
 ]
 ```
 
-Then add `PureParser` as a dependency of your Swift target. Resolves from git tag `v2.0.2` as semver `2.0.2`.
+Then add `PureParser` as a dependency of your Swift target. Resolves from git tag `v3.0.0` as semver `3.0.0`.
 
 ### CocoaPods
 
 ```
-pod 'PureParser', '~> 2.0'
+pod 'PureParser', '~> 3.0'
 ```
 
-`~> 2.0` allows any 2.x release (`>= 2.0`, `< 3.0`). Pin a specific patch with `pod 'PureParser', '2.0.2'`. The podspec sources from git tag `v2.0.2`.
+`~> 3.0` allows any 3.x release (`>= 3.0`, `< 4.0`). Pin a specific patch with `pod 'PureParser', '3.0.0'`. The podspec sources from git tag `v3.0.0`.
 
 ### Kotlin Multiplatform
 
 ```kotlin
-implementation("dev.bronenos:pureparser:2.0.2")
+implementation("dev.bronenos:pureparser:3.0.0")
 ```
 
 KMP artifacts are distributed through GitHub Packages once the version is published, so consumers must add the GitHub Packages Maven repository before resolving this dependency. Before a release is published, use the `includeBuild` flow in [docs/integrations/kmp.md](docs/integrations/kmp.md). The same guide covers repository credentials, web preload, and `PureParserConfig.kotlin`.
@@ -65,7 +65,7 @@ KMP artifacts are distributed through GitHub Packages once the version is publis
 
 ```cpp
 PureParser parser;
-const std::string formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+const std::string formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]";
 
 parser.enableAlias("one");
 parser.enableAlias("expiring");
@@ -83,7 +83,7 @@ and run them by `make cpp_run`
 ```c
 pure_parser_config_t config;
 pure_parser_t parser;
-const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+const char *formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]";
 
 pure_parser_config_set_default(&config);
 pure_parser_init(&parser, &config);
@@ -110,7 +110,7 @@ and run them by `make c_run`
 
 ```swift
 let parser = PureParser()
-let formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons] $[:expiring: expiring on $date]";
+let formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]";
 
 parser.activate(alias: "one", true)
 parser.activate(alias: "expiring", true)
@@ -145,7 +145,7 @@ and run them by `make swift_run`
 
 ```kotlin
 val parser = PureParser(PureParserConfig.kotlin)
-val formula = "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
+val formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
 parser.activate(alias = "one", enabled = true)
 parser.activate(alias = "expiring", enabled = true)
@@ -155,7 +155,7 @@ val output = parser.execute(formula, collapseSpaces = true, resetOnFinish = true
 
 > You have one coupon expiring on 11/11/19
 
-`PureParserConfig.kotlin` uses `@` as the element token so Kotlin string literals avoid `$` interpolation. For web targets (`js`, `wasmJs`), call `PureParserWeb.preload()` before creating a parser. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
+`PureParserConfig.kotlin` uses `&` as the element token so Kotlin string literals avoid `$` interpolation. For web targets (`js`, `wasmJs`), call `PureParserWeb.preload()` before creating a parser. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
 
 ## What's inside
 
@@ -178,11 +178,11 @@ parser.execute(formula, true, true);
 
 > Variable is the named logical element that you can assign to a textual value, or leave unset.
 >
-> By default, variables start with a dollar sign like `$variableName`.
+> By default, variables start with an ampersand like `&variableName`.
 
 ```cpp
 PureParser parser;
-const char *formula = "You saved the photo into folder '$folder'.";
+const char *formula = "You saved the photo into folder '&folder'.";
 
 parser.assignVariable("folder", "Family");
 parser.execute(formula, true, true);
@@ -195,11 +195,11 @@ parser.execute(formula, true, true);
 >
 > If none of its frames can be successfully parsed, the block becomes illegal itself and will be skipped by its parent. Blocks can be nested.
 >
-> By default, blocks start with a dollar sign and surround their frames between separators by square brackets like `$[first frame ## second frame ## third frame]`.
+> By default, blocks start with an ampersand and surround their frames between separators by square brackets like `&[first frame ## second frame ## third frame]`.
 
 ```cpp
 PureParser parser;
-const char *formula = "You saved the photo into $[folder '$folder' ## default folder].";
+const char *formula = "You saved the photo into &[folder '&folder' ## default folder].";
 
 parser.execute(formula, true, true);
 // "You saved the photo into default folder."
@@ -211,7 +211,7 @@ parser.execute(formula, true, true);
 
 ```cpp
 PureParser parser;
-const char *formula = "You saved the photo $[into folder '$folder'].";
+const char *formula = "You saved the photo &[into folder '&folder'].";
 
 parser.execute(formula, true, true);
 // "You saved the photo."
@@ -227,11 +227,11 @@ parser.execute(formula, true, true);
 >
 > This can be useful if you need to select a frame within a block if your frames do not contain any **variable** to control the parsing flow.
 >
-> By default, **alias** is surrounded by colons and is placed as first element in the frame like `You have $[:no-money: no ## enough] money`. Aliases are not parsed into output.
+> By default, **alias** is surrounded by colons and is placed as first element in the frame like `You have &[:no-money: no ## enough] money`. Aliases are not parsed into output.
 
 ```cpp
 PureParser parser;
-const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
+const char *formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons]";
 
 parser.execute(formula, true, true);
 // "You have" // block empty, prefix slice remains
@@ -254,6 +254,10 @@ parser.execute(formula, true, true);
 > Finally, **formula** is just a root frame that you pass into the parser.
 
 ## Production notes
+
+### Migration to 3.0
+
+All default configurations now use `&name` for variables and `&[...]` for blocks. In stored formulas, migrate DSL prefixes only, not literal currency, email addresses or other text. Review existing literal ampersands before variable names or `[`; enable escaping if needed. To keep 2.x formulas unchanged in Kotlin, pass `PureParserConfig.standard.copy(elementToken = "$")` (old standard) or `.copy(elementToken = "@")` (old Kotlin preset). Native callers can likewise set the element token explicitly.
 
 ### Migration to 2.0
 
@@ -279,20 +283,20 @@ C++, C, Swift, and Kotlin provide additive `executeEx` APIs that return structur
 Swift:
 
 ```
-let result = parser.executeEx("$name", collapseSpaces: true, resetOnFinish: true)
+let result = parser.executeEx("&name", collapseSpaces: true, resetOnFinish: true)
 // result.status == .resolveError when variable is unset
 ```
 
 Kotlin:
 
 ```
-val result = parser.executeEx("@name", collapseSpaces = true, resetOnFinish = true)
+val result = parser.executeEx("&name", collapseSpaces = true, resetOnFinish = true)
 // PureParserStatus.ResolveError when variable is unset
 ```
 
 ### Escaping (opt-in)
 
-Escaping is disabled by default. Set `escape_token` in `PureParserConfig` / `pure_parser_config_t` (for example to `"\\"`) to treat DSL token sequences like `\\$`, `\\[`, `\\]`, `\\##`, and `\\:` as literal characters. Other backslash pairs are preserved. See [docs/grammar.md](docs/grammar.md).
+Escaping is disabled by default. Set `escape_token` in `PureParserConfig` / `pure_parser_config_t` (for example to `"\\"`) to treat DSL token sequences like `\\&`, `\\[`, `\\]`, `\\##`, and `\\:` as literal characters. Other backslash pairs are preserved. See [docs/grammar.md](docs/grammar.md).
 
 ### Tests
 

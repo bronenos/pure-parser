@@ -3,10 +3,11 @@
 Kotlin Multiplatform bindings for PureParser. The same C++ engine powers all targets; consumers do not build C++ themselves.
 
 **Package:** `dev.bronenos.pureparser`  
-**Maven coordinates:** `dev.bronenos:pureparser:2.0.2`  
+**Maven coordinates:** `dev.bronenos:pureparser:3.0.0`
+
 **Gradle module:** `:pureparser` (directory `PureParser/`)
 
-> **Availability:** Maven artifacts are published to [GitHub Packages](https://github.com/bronenos/pure-parser/packages) when a maintainer pushes git tag `v2.0.2` (the release workflow publishes `dev.bronenos:pureparser:2.0.2`). Until then, use [includeBuild](#install-via-includebuild) or `publishToMavenLocal` for local development.
+> **Availability:** The `2.0.2` release was published on Linux and lacks the two iOS binaries. For all targets together, use [includeBuild](#install-via-includebuild) or publish this checkout with `./gradlew :pureparser:publishToMavenLocal` on macOS with Xcode and the Android SDK. For Maven Local, use `mavenLocal()` and version `3.0.0`. For the next tagged release, use the tag version without `v` in the dependency below.
 
 ## Supported targets
 
@@ -82,7 +83,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("dev.bronenos:pureparser:2.0.2")
+            implementation("dev.bronenos:pureparser:3.0.0")
         }
     }
 }
@@ -101,13 +102,13 @@ includeBuild("../pure-parser") {
 }
 ```
 
-Use the same `implementation("dev.bronenos:pureparser:2.0.2")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
+Use the same `implementation("dev.bronenos:pureparser:3.0.0")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
 
 ## Usage
 
 ### Basic example
 
-Use `PureParserConfig.kotlin` so formulas can use `@` instead of `$` (avoids Kotlin string interpolation):
+Both presets use `&`, which does not trigger Kotlin string interpolation:
 
 ```kotlin
 import dev.bronenos.pureparser.PureParser
@@ -115,7 +116,7 @@ import dev.bronenos.pureparser.PureParserConfig
 
 val parser = PureParser(PureParserConfig.kotlin)
 val formula =
-    "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
+    "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
 parser.activate(alias = "one", enabled = true)
 parser.activate(alias = "expiring", enabled = true)
@@ -129,8 +130,8 @@ val output = parser.execute(formula, collapseSpaces = true, resetOnFinish = true
 
 | Preset | `elementToken` | When to use |
 |--------|----------------|-------------|
-| `PureParserConfig.standard` | `$` | Same as C/Swift API defaults |
-| `PureParserConfig.kotlin` | `@` | Kotlin string literals (recommended for KMP) |
+| `PureParserConfig.standard` | `&` | Same as C/Swift API defaults |
+| `PureParserConfig.kotlin` | `&` | Kotlin string literals (recommended for KMP) |
 
 Both presets share block opener `[`, separator `##`, alias `:`, and optional `escapeToken`.
 
@@ -139,7 +140,7 @@ Both presets share block opener `[`, separator `##`, alias `:`, and optional `es
 ```kotlin
 import dev.bronenos.pureparser.PureParserStatus
 
-val result = parser.executeEx("@name", collapseSpaces = true, resetOnFinish = true)
+val result = parser.executeEx("&name", collapseSpaces = true, resetOnFinish = true)
 when (result.status) {
     PureParserStatus.Success -> { /* result.output */ }
     PureParserStatus.ResolveError -> { /* result.errorOffset may be set */ }
@@ -163,7 +164,7 @@ runTest {
 }
 ```
 
-Prebuilt `pure_parser.wasm` and JS glue ship inside the library resources. Consumers do **not** need Emscripten (emsdk).
+Consumers do **not** need Emscripten. Both web KLIBs include `pure_parser_bridge.js`, `pure_parser.js`, and `pure_parser.wasm`; the current Emscripten build embeds the parser wasm in `pure_parser.js` (`SINGLE_FILE=1`). A standalone `.wasm` request is therefore not the success criterion. Kotlin/JS requires the bridge as a module; Kotlin/Wasm loads `kotlin/pure_parser_bridge.js` relative to the page, then `pure_parser.js` alongside the bridge. If the app's production bundler does not deploy these resources, copy the two JS files from the Wasm KLIB into `kotlin/` under the deployed page. Verify on the served production build that `preload()` completes and the parser evaluates a known formula; library Karma tests alone do not check the app's asset paths.
 
 ## Consumer smoke test
 
@@ -180,7 +181,7 @@ class PureParserSmokeTest {
     fun readmeCouponExample() {
         val parser = PureParser(PureParserConfig.kotlin)
         val formula =
-            "You have @[:none: no coupons ## :one: one coupon ## @number coupons] @[:expiring: expiring on @date]"
+            "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
         parser.activate(alias = "one", enabled = true)
         parser.activate(alias = "expiring", enabled = true)
@@ -225,7 +226,7 @@ Do not add the `PureParser` CocoaPod when consuming the KMP library from a share
 | `401 Unauthorized` while resolving `dev.bronenos:pureparser` | Missing or invalid GitHub Packages credentials | Set `gpr.user` / `gpr.key` in `~/.gradle/gradle.properties` or `GPR_USER` / `GPR_KEY` environment variables. Ensure the PAT has `read:packages`. |
 | `404 Not Found` from GitHub Packages | Package version is not published yet, or the token cannot access the package | Check [GitHub Packages](https://github.com/bronenos/pure-parser/packages), verify the version, and confirm token access to `bronenos/pure-parser`. |
 | `IllegalStateException` on JS/Wasm when creating `PureParser` | Web runtime was not loaded | Call `PureParserWeb.preload()` before the first parser instance. |
-| Kotlin string interpolation errors with `$name` | Using default `$` DSL token in Kotlin source | Use `PureParserConfig.kotlin` and `@name` / `@[...]` formulas, or escape `$` in Kotlin strings. |
+| Old `$name` or `@name` is returned literally | The 3.0 default token is `&` | Migrate the formula to `&name`, or explicitly configure the legacy token. |
 
 ## Tests
 

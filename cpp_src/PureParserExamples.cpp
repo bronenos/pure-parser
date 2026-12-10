@@ -46,7 +46,7 @@ static example_meta_t test_Plain() {
 
 static example_meta_t test_Variable() {
     PureParser parser;
-    const std::string formula = "Hello, $name";
+    const std::string formula = "Hello, &name";
     
     parser.assignVariable("name", "Stan");
 
@@ -64,7 +64,7 @@ static example_meta_t test_Variable() {
 
 static example_meta_t test_VariableAndBlockWithVariable() {
     PureParser parser;
-    const std::string formula = "Please wait, $name: we're calling $[$anotherName ## another guy]";
+    const std::string formula = "Please wait, &name: we're calling &[&anotherName ## another guy]";
     
     parser.assignVariable("name", "Stan");
     parser.assignVariable("anotherName", "Paul");
@@ -83,7 +83,7 @@ static example_meta_t test_VariableAndBlockWithVariable() {
 
 static example_meta_t test_VariableAndBlockWithPlain() {
     PureParser parser;
-    const std::string formula = "Please wait, $name: we're calling $[$anotherName ## another guy]";
+    const std::string formula = "Please wait, &name: we're calling &[&anotherName ## another guy]";
     
     parser.assignVariable("name", "Stan");
     
@@ -101,7 +101,7 @@ static example_meta_t test_VariableAndBlockWithPlain() {
 
 static example_meta_t test_BlockWithRich() {
     PureParser parser;
-    const std::string formula = "Congrats! You saved it $[in folder '$folder'].";
+    const std::string formula = "Congrats! You saved it &[in folder '&folder'].";
     
     parser.assignVariable("folder", "Documents");
     
@@ -119,7 +119,7 @@ static example_meta_t test_BlockWithRich() {
 
 static example_meta_t test_InactiveBlock() {
     PureParser parser;
-    const std::string formula = "Congrats! You saved it $[in folder '$folder'].";
+    const std::string formula = "Congrats! You saved it &[in folder '&folder'].";
     
     const std::string output = parser.execute(formula, true, true);
     const std::string reference = "Congrats! You saved it.";
@@ -135,7 +135,7 @@ static example_meta_t test_InactiveBlock() {
     
 static example_meta_t test_ComplexActiveAlias() {
     PureParser parser;
-    const std::string formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time";
+    const std::string formula = "&[Agent &creatorName ## You] changed reminder &[«&comment»] &[:target: for &[&targetName ## you]] on &date at &time";
     
     parser.assignVariable("comment", "Check his payment");
     parser.assignVariable("date", "today");
@@ -156,7 +156,7 @@ static example_meta_t test_ComplexActiveAlias() {
 
 static example_meta_t test_ComplexInactiveAlias() {
     PureParser parser;
-    const std::string formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time";
+    const std::string formula = "&[Agent &creatorName ## You] changed reminder &[«&comment»] &[:target: for &[&targetName ## you]] on &date at &time";
 
     parser.assignVariable("comment", "Check his payment");
     parser.assignVariable("date", "today");

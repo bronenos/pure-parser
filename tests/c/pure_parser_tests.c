@@ -38,7 +38,7 @@ static void test_execute_and_free(void) {
     pure_parser_init(&parser, &config);
 
     char *output = NULL;
-    pure_parser_execute(&parser, "Hello $name", true, true, &output, NULL);
+    pure_parser_execute(&parser, "Hello &name", true, true, &output, NULL);
     expect_eq(output, "", "execute_without_variable");
 
     pure_parser_free_output(output);
@@ -54,7 +54,7 @@ static void test_execute_ex_success(void) {
     pure_parser_assign_var(&parser, "name", "Stan");
 
     pure_result_t result;
-    const pure_parser_status_t status = pure_parser_execute_ex(&parser, "Hello, $name", true, true, &result);
+    const pure_parser_status_t status = pure_parser_execute_ex(&parser, "Hello, &name", true, true, &result);
     expect_status(status, PURE_PARSER_STATUS_SUCCESS, "execute_ex_status");
     expect_status(result.status, PURE_PARSER_STATUS_SUCCESS, "execute_ex_result_status");
     expect_eq(result.output, "Hello, Stan", "execute_ex_result_output");
@@ -72,7 +72,7 @@ static void test_execute_ex_resolve_error(void) {
     pure_parser_init(&parser, &config);
 
     pure_result_t result;
-    const pure_parser_status_t status =     pure_parser_execute_ex(&parser, "$name", true, true, &result);
+    const pure_parser_status_t status =     pure_parser_execute_ex(&parser, "&name", true, true, &result);
     expect_status(status, PURE_PARSER_STATUS_ERR_RESOLVE, "execute_ex_resolve_status");
     expect_eq(result.output, "", "execute_ex_resolve_output");
 
@@ -88,9 +88,9 @@ static void test_execute_ex_partial(void) {
     pure_parser_init(&parser, &config);
 
     pure_result_t result;
-    const pure_parser_status_t status = pure_parser_execute_ex(&parser, "ok $[unterminated", false, true, &result);
+    const pure_parser_status_t status = pure_parser_execute_ex(&parser, "ok &[unterminated", false, true, &result);
     expect_status(status, PURE_PARSER_STATUS_SUCCESS, "execute_ex_partial_status");
-    expect_eq(result.output, "ok $[unterminated", "execute_ex_partial_output");
+    expect_eq(result.output, "ok &[unterminated", "execute_ex_partial_output");
     expect_true(result.error_offset == 0, "execute_ex_partial_offset");
 
     pure_result_free(&result);
@@ -106,8 +106,8 @@ static void test_escape_token_config(void) {
     pure_parser_init(&parser, &config);
 
     char *output = NULL;
-    pure_parser_execute(&parser, "Literal \\$ sign", true, true, &output, NULL);
-    expect_eq(output, "Literal $ sign", "escape_token_literal_dollar");
+    pure_parser_execute(&parser, "Literal \\& sign", true, true, &output, NULL);
+    expect_eq(output, "Literal & sign", "escape_token_literal_ampersand");
 
     pure_parser_free_output(output);
     pure_parser_destroy(&parser);
@@ -128,7 +128,7 @@ static void test_default_tokens_fallback(void) {
     pure_parser_assign_var(&parser, "name", "Fallback");
 
     char *output = NULL;
-    pure_parser_execute(&parser, "Hello $name", true, true, &output, NULL);
+    pure_parser_execute(&parser, "Hello &name", true, true, &output, NULL);
     expect_eq(output, "Hello Fallback", "null_token_fallback");
 
     pure_parser_free_output(output);
@@ -159,12 +159,12 @@ static void test_reset_after_resolve_error(void) {
     pure_parser_assign_var(&parser, "x", "1");
 
     pure_result_t failed;
-    pure_parser_execute_ex(&parser, "$missing", true, true, &failed);
+    pure_parser_execute_ex(&parser, "&missing", true, true, &failed);
     expect_status(failed.status, PURE_PARSER_STATUS_ERR_RESOLVE, "reset_after_resolve_error");
     pure_result_free(&failed);
 
     pure_result_t after_reset;
-    pure_parser_execute_ex(&parser, "$x", true, false, &after_reset);
+    pure_parser_execute_ex(&parser, "&x", true, false, &after_reset);
     expect_status(after_reset.status, PURE_PARSER_STATUS_ERR_RESOLVE, "reset_after_resolve_error_clears_state");
     pure_result_free(&after_reset);
 
@@ -179,7 +179,7 @@ static void test_nested_block_partial_offset(void) {
     pure_parser_init(&parser, &config);
 
     pure_result_t result;
-    pure_parser_execute_ex(&parser, "ok $[$[unclosed", false, true, &result);
+    pure_parser_execute_ex(&parser, "ok &[&[unclosed", false, true, &result);
     expect_status(result.status, PURE_PARSER_STATUS_SUCCESS, "nested_block_partial_status");
     expect_true(result.error_offset == 0, "nested_block_partial_offset");
 
@@ -195,8 +195,8 @@ static void test_digit_first_not_variable(void) {
     pure_parser_init(&parser, &config);
 
     char *output = NULL;
-    pure_parser_execute(&parser, "$1name", true, true, &output, NULL);
-    expect_eq(output, "$1name", "digit_first_not_variable");
+    pure_parser_execute(&parser, "&1name", true, true, &output, NULL);
+    expect_eq(output, "&1name", "digit_first_not_variable");
 
     pure_parser_free_output(output);
     pure_parser_destroy(&parser);
@@ -227,7 +227,7 @@ static void test_execute_empty_output_ownership(void) {
 
     char *output = (char *)0x1;
     unsigned long output_len = 99;
-    pure_parser_execute(&parser, "$missing", true, true, &output, &output_len);
+    pure_parser_execute(&parser, "&missing", true, true, &output, &output_len);
     expect_true(output == NULL, "empty_output_null_pointer");
     expect_true(output_len == 0, "empty_output_zero_length");
 
@@ -241,7 +241,7 @@ static void test_readme_coupon_aliases(void) {
     pure_parser_t parser;
     pure_parser_init(&parser, &config);
 
-    const char *formula = "You have $[:none: no coupons ## :one: one coupon ## $number coupons]";
+    const char *formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons]";
 
     char *output = NULL;
     pure_parser_execute(&parser, formula, true, true, &output, NULL);

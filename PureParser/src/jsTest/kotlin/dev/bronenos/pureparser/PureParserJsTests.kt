@@ -13,7 +13,7 @@ class PureParserJsTests {
         parser.assign(variable = "name", value = "Web")
         assertEquals(
             "Hello, Web",
-            parser.execute("Hello, @name", collapseSpaces = true, resetOnFinish = true),
+            parser.execute("Hello, &name", collapseSpaces = true, resetOnFinish = true),
         )
     }
 }

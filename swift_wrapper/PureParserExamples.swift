@@ -27,7 +27,7 @@ fileprivate func execute_Plain() -> Meta {
 
 fileprivate func execute_Variable() -> Meta {
     let parser = PureParser()
-    let formula = "Hello, $name"
+    let formula = "Hello, &name"
     
     parser.assign(variable: "name", value: "Stan")
     let output = parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
@@ -43,7 +43,7 @@ fileprivate func execute_Variable() -> Meta {
 
 fileprivate func execute_VariableAndBlockWithVariable() -> Meta {
     let parser = PureParser()
-    let formula = "Please wait, $name: we're calling $[$anotherName ## another guy]"
+    let formula = "Please wait, &name: we're calling &[&anotherName ## another guy]"
     
     parser.assign(variable: "name", value: "Stan")
     parser.assign(variable: "anotherName", value: "Paul")
@@ -60,7 +60,7 @@ fileprivate func execute_VariableAndBlockWithVariable() -> Meta {
 
 fileprivate func execute_VariableAndBlockWithPlain() -> Meta {
     let parser = PureParser()
-    let formula = "Please wait, $name: we're calling $[$anotherName ## another guy]"
+    let formula = "Please wait, &name: we're calling &[&anotherName ## another guy]"
     
     parser.assign(variable: "name", value: "Stan")
     let output = parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
@@ -76,7 +76,7 @@ fileprivate func execute_VariableAndBlockWithPlain() -> Meta {
 
 fileprivate func execute_BlockWithRich() -> Meta {
     let parser = PureParser()
-    let formula = "Congrats! You saved it $[in folder '$folder']."
+    let formula = "Congrats! You saved it &[in folder '&folder']."
     
     parser.assign(variable: "folder", value: "Documents")
     let output = parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
@@ -92,7 +92,7 @@ fileprivate func execute_BlockWithRich() -> Meta {
 
 fileprivate func execute_InactiveBlock() -> Meta {
     let parser = PureParser()
-    let formula = "Congrats! You saved it $[in folder '$folder']."
+    let formula = "Congrats! You saved it &[in folder '&folder']."
     
     let output = parser.execute(formula, collapseSpaces: true, resetOnFinish: true)
     
@@ -107,7 +107,7 @@ fileprivate func execute_InactiveBlock() -> Meta {
 
 fileprivate func execute_Complex() -> Meta {
     let parser = PureParser()
-    let formula = "$[Agent $creatorName ## You] changed reminder $[«$comment»] $[:target: for $[$targetName ## you]] on $date at $time"
+    let formula = "&[Agent &creatorName ## You] changed reminder &[«&comment»] &[:target: for &[&targetName ## you]] on &date at &time"
     
     parser.assign(variable: "comment", value: "Check his payment")
     parser.assign(variable: "date", value: "today")

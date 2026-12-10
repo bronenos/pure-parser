@@ -13,7 +13,7 @@
 #include <list>
 #include <optional>
 
-const char * const kPureParserDefaultElementToken = "$";
+const char * const kPureParserDefaultElementToken = "&";
 const char * const kPureParserDefaultBlockOpenerToken = "[";
 const char * const kPureParserDefaultBlockCloserToken = "]";
 const char * const kPureParserDefaultSeparatorToken = "##";

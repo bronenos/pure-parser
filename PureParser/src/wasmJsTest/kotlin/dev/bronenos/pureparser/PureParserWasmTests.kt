@@ -13,7 +13,7 @@ class PureParserWasmTests {
         parser.assign(variable = "name", value = "Wasm")
         assertEquals(
             "Hello, Wasm",
-            parser.execute("Hello, @name", collapseSpaces = true, resetOnFinish = true),
+            parser.execute("Hello, &name", collapseSpaces = true, resetOnFinish = true),
         )
     }
 }

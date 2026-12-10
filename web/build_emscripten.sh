@@ -50,7 +50,8 @@ resolve_emcc
 mkdir -p "$WEB_OUT_DIR"
 
 echo "Building PureParser wasm with Emscripten..."
-emcc \
+build_module() {
+  emcc \
   "$REPO_ROOT/cpp_src/PureScanner.cpp" \
   "$REPO_ROOT/cpp_src/PureParser.cpp" \
   "$REPO_ROOT/c_wrapper/pure_parser.cpp" \
@@ -62,11 +63,19 @@ emcc \
   -s FILESYSTEM=0 \
   -s MODULARIZE=1 \
   -s EXPORT_NAME=createPureParserModule \
-  -s SINGLE_FILE=1 \
+  -s SINGLE_FILE="$1" \
   -s WASM_ASYNC_COMPILATION=0 \
   -s EXPORTED_FUNCTIONS="$exported_functions" \
   -s EXPORTED_RUNTIME_METHODS='["ccall","cwrap","UTF8ToString","stringToUTF8","lengthBytesUTF8","setValue","getValue"]' \
-  -o "$WEB_OUT_DIR/pure_parser.js"
+  -o "$2"
+}
+
+# Keep the standalone binary in sync with the embedded runtime.
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+build_module 0 "$tmp_dir/pure_parser.js"
+build_module 1 "$WEB_OUT_DIR/pure_parser.js"
+cp "$tmp_dir/pure_parser.wasm" "$WEB_OUT_DIR/pure_parser.wasm"
 
 wasm_file="$WEB_OUT_DIR/pure_parser.wasm"
 js_file="$WEB_OUT_DIR/pure_parser.js"

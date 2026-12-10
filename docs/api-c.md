@@ -40,7 +40,7 @@ pure_parser_assign_var(&parser, "name", "Stan");
 
 char *output = NULL;
 unsigned long output_len = 0;
-pure_parser_execute(&parser, "Hello, $name", true, true, &output, &output_len);
+pure_parser_execute(&parser, "Hello, &name", true, true, &output, &output_len);
 
 // use output / output_len
 pure_parser_free_output(output);
@@ -69,7 +69,7 @@ pure_result_free(&result);
 | Value | Meaning |
 |-------|---------|
 | `PURE_PARSER_STATUS_SUCCESS` | Parsed and resolved successfully |
-| `PURE_PARSER_STATUS_ERR_PARSE` | Structural parse failure at root (empty output). Recoverable anomalies such as an unclosed `$[` are treated as literal text per [grammar.md](grammar.md) rule 7 and may still return `SUCCESS` when the root frame resolves. |
+| `PURE_PARSER_STATUS_ERR_PARSE` | Structural parse failure at root (empty output). Recoverable anomalies such as an unclosed `&[` are treated as literal text per [grammar.md](grammar.md) rule 7 and may still return `SUCCESS` when the root frame resolves. |
 | `PURE_PARSER_STATUS_ERR_RESOLVE` | Parsed tree could not be fully resolved (`error_offset` points at the offending variable) |
 | `PURE_PARSER_STATUS_ERR_INPUT` | Invalid input pointers, parser state, or output allocation failure |
 
@@ -79,7 +79,7 @@ Set `config.escape_token = "\\"` before `pure_parser_init()` to enable escaping.
 
 | Sequence | Output |
 |----------|--------|
-| `\\$` | literal `$` |
+| `\\&` | literal `&` |
 | `\\[` | literal `[` |
 | `\\]` | literal `]` |
 | `\\##` | literal `##` |

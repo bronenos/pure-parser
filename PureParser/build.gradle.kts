@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "dev.bronenos"
-version = "2.0.2"
+version = providers.gradleProperty("releaseVersion").getOrElse("3.0.0")
 
 val repoRoot = rootProject.projectDir
 val nativeCppSources = listOf(
@@ -133,7 +133,8 @@ kotlin {
 
         val buildNativeLib = tasks.register<Exec>(nativeLibTaskName) {
             group = "build"
-            inputs.files(nativeCppSources)
+            inputs.files(nativeCppSources, repoRoot.resolve("c_wrapper/pure_parser.h"),
+                fileTree(repoRoot.resolve("cpp_src")) { include("*.hpp") })
             outputs.file(nativeLibFile)
 
             doFirst {
@@ -176,6 +177,10 @@ kotlin {
                     packageName("dev.bronenos.pureparser.cinterop")
                     includeDirs(repoRoot.resolve("c_wrapper"))
                     extraOpts("-libraryPath", nativeLibDir.get().asFile.absolutePath)
+                    tasks.named(interopProcessingTaskName) {
+                        inputs.file(nativeLibFile)
+                        dependsOn(buildNativeLib)
+                    }
                 }
             }
         }
@@ -290,7 +295,12 @@ tasks.register<Exec>("buildWasm") {
     )
 }
 
-val syncWasmJsBrowserTestResources = tasks.register<Sync>("syncWasmJsBrowserTestResources") {
+// Use checked-in resources unless the maintainer explicitly requests a rebuild.
+listOf("jsProcessResources", "wasmJsProcessResources").forEach { name ->
+    tasks.named(name) { mustRunAfter("buildWasm") }
+}
+
+val syncWasmJsBrowserTestResources = tasks.register<Copy>("syncWasmJsBrowserTestResources") {
     dependsOn(
         tasks.named("wasmJsProcessResources"),
         tasks.named("wasmJsTestTestDevelopmentExecutableCompileSync"),

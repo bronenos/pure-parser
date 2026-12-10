@@ -22,7 +22,7 @@ class PureScanner;
  * By default, the config
  * uses these tokens for scanning
 */
-extern const char * const kPureParserDefaultElementToken; // "$"
+extern const char * const kPureParserDefaultElementToken; // "&"
 extern const char * const kPureParserDefaultBlockOpenerToken; // "["
 extern const char * const kPureParserDefaultBlockCloserToken; // "]"
 extern const char * const kPureParserDefaultSeparatorToken; // "##"
