@@ -2,7 +2,9 @@ pluginManagement { repositories { gradlePluginPortal(); mavenCentral() } }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        if (providers.gradleProperty("usePublishedPackage").isPresent) {
+        if (providers.gradleProperty("useMavenCentral").isPresent) {
+            // Resolve PureParser only from mavenCentral() below.
+        } else if (providers.gradleProperty("usePublishedPackage").isPresent) {
             maven("https://maven.pkg.github.com/bronenos/pure-parser") {
                 content { includeGroup("dev.bronenos") }
                 credentials {

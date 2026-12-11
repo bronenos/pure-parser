@@ -1,0 +1,78 @@
+name: Publish to Maven Central
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (vX.Y.Z)
+        required: true
+        default: v3.0.4
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maven-central-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  linux-jni:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Validate release tag format
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: bash jvm/build_natives.sh linux-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-jni
+          path: PureParser/src/jvmMain/resources/natives/linux-x64/libpureparser.so
+          if-no-files-found: error
+
+  publish-central:
+    needs: linux-jni
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Backport publishing configuration to v3.0.4
+        if: inputs.tag == 'v3.0.4'
+        run: |
+          # Apply only the pinned publishing configuration, not later branch changes.
+          git show --format= 7bc6e7601832a9d101de93434489b562589b27e5 -- PureParser/build.gradle.kts | git apply
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-jni
+          path: PureParser/src/jvmMain/resources/natives/linux-x64
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 cmake;3.22.1'
+      - name: Upload signed KMP publications for manual approval
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_KEY_PASSWORD }}
+        run: |
+          : "${ORG_GRADLE_PROJECT_mavenCentralUsername:?Missing MAVEN_CENTRAL_USERNAME}"
+          : "${ORG_GRADLE_PROJECT_mavenCentralPassword:?Missing MAVEN_CENTRAL_PASSWORD}"
+          : "${ORG_GRADLE_PROJECT_signingInMemoryKey:?Missing MAVEN_SIGNING_KEY}"
+          ./gradlew :pureparser:publishToMavenCentral -PpublishToCentral -PreleaseVersion="${RELEASE_TAG#v}"
