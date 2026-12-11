@@ -1,3 +1,5 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinMultiplatform
 import org.gradle.internal.os.OperatingSystem
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.konan.target.Family
@@ -6,6 +8,7 @@ plugins {
     kotlin("multiplatform")
     id("com.android.library")
     id("maven-publish")
+    id("com.vanniktech.maven.publish.base") version "0.34.0"
 }
 
 group = "dev.bronenos"
@@ -377,6 +380,41 @@ if (hostJniLibraryName != null) {
                 systemProperty("java.library.path", hostJniOutputDir.get().asFile.absolutePath)
             }
         }
+    }
+}
+
+mavenPublishing {
+    configure(KotlinMultiplatform(javadocJar = JavadocJar.Empty(), androidVariantsToPublish = listOf("release")))
+
+    val repository = "github.com/bronenos/pure-parser"
+    pom {
+        name.set("PureParser")
+        description.set("A lightweight template parser for Kotlin Multiplatform, backed by a C++ core.")
+        url.set("https://$repository")
+        licenses {
+            license {
+                name.set("MIT License")
+                url.set("https://opensource.org/licenses/MIT")
+            }
+        }
+        developers {
+            developer {
+                id.set("bronenos")
+                name.set("Stan Potemkin")
+                url.set("https://github.com/bronenos")
+            }
+        }
+        scm {
+            url.set("https://$repository")
+            connection.set("scm:git:https://$repository.git")
+            developerConnection.set("scm:git:ssh://git@$repository.git")
+        }
+    }
+
+    // Keep signing credentials optional for local builds and the existing GitHub Packages release.
+    if (providers.gradleProperty("publishToCentral").isPresent) {
+        publishToMavenCentral(automaticRelease = false)
+        signAllPublications()
     }
 }
 
