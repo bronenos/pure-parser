@@ -3,11 +3,11 @@
 Kotlin Multiplatform bindings for PureParser. The same C++ engine powers all targets; consumers do not build C++ themselves.
 
 **Package:** `dev.bronenos.pureparser`  
-**Maven coordinates:** `dev.bronenos:pureparser:3.0.1`
+**Maven coordinates:** `dev.bronenos:pureparser:3.0.2`
 
 **Gradle module:** `:pureparser` (directory `PureParser/`)
 
-> **Availability:** The `2.0.2` release was published on Linux and lacks the two iOS binaries. For all targets together, use [includeBuild](#install-via-includebuild) or publish this checkout with `./gradlew :pureparser:publishToMavenLocal` on macOS with Xcode and the Android SDK. For Maven Local, use `mavenLocal()` and version `3.0.1`. For the next tagged release, use the tag version without `v` in the dependency below.
+> **Availability:** The `2.0.2` release was published on Linux and lacks the two iOS binaries. For all targets together, use [includeBuild](#install-via-includebuild) or publish this checkout with `./gradlew :pureparser:publishToMavenLocal` on macOS with Xcode and the Android SDK. For Maven Local, use `mavenLocal()` and version `3.0.2`. For tagged releases, use the tag version without `v`.
 
 ## Supported targets
 
@@ -83,7 +83,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("dev.bronenos:pureparser:3.0.1")
+            implementation("dev.bronenos:pureparser:3.0.2")
         }
     }
 }
@@ -102,7 +102,7 @@ includeBuild("../pure-parser") {
 }
 ```
 
-Use the same `implementation("dev.bronenos:pureparser:3.0.1")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
+Use the same `implementation("dev.bronenos:pureparser:3.0.2")` declaration in `commonMain`. The `includeBuild` block only changes where Gradle resolves the module from; the consumer API and coordinates stay the same.
 
 ## Usage
 
@@ -165,6 +165,14 @@ runTest {
 ```
 
 Consumers do **not** need Emscripten. Both web KLIBs include `pure_parser_bridge.js`, `pure_parser.js`, and `pure_parser.wasm`; the current Emscripten build embeds the parser wasm in `pure_parser.js` (`SINGLE_FILE=1`). A standalone `.wasm` request is therefore not the success criterion. Kotlin/JS requires the bridge as a module; Kotlin/Wasm loads `kotlin/pure_parser_bridge.js` relative to the page, then `pure_parser.js` alongside the bridge. If the app's production bundler does not deploy these resources, copy the two JS files from the Wasm KLIB into `kotlin/` under the deployed page. Verify on the served production build that `preload()` completes and the parser evaluates a known formula; library Karma tests alone do not check the app's asset paths.
+
+#### Web parser lifetime (3.0.2+)
+
+The same `PureParser` instance can execute multiple formulas. Neither `execute()` nor `executeEx()` destroys the parser. `reset()` and `resetOnFinish` clear variables and aliases, not the engine allocation. No `close()` call or application changes are required.
+
+On both Web targets the library uses `FinalizationRegistry` to release the engine allocation after the parser becomes unreachable and its registered owner is garbage-collected. Leaving scope does not release the allocation immediately. Cleanup can be delayed indefinitely and is not guaranteed before a page or worker shuts down.
+
+[Browser support](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/FinalizationRegistry#browser_compatibility): Chrome/Edge 84+, Firefox 79+, Safari/iOS Safari 14.1+. These are API minimums, not Kotlin/Wasm minimums: Wasm also requires the Kotlin/Wasm engine features, including WasmGC. If the environment can run the target but does not expose `FinalizationRegistry`, parsing still works, **but there is no automatic per-parser cleanup**; engine allocations are retained until the engine runtime is discarded. Prefer a browser with `FinalizationRegistry` for long-running apps that create many parsers.
 
 ## Consumer smoke test
 
@@ -233,6 +241,7 @@ Do not add the `PureParser` CocoaPod when consuming the KMP library from a share
 From the repository root:
 
 ```bash
+node --test tests/web-lifetime.test.cjs
 ./gradlew :pureparser:testDebugUnitTest :pureparser:jvmTest \
   :pureparser:iosSimulatorArm64Test \
   :pureparser:jsBrowserTest :pureparser:wasmJsBrowserTest

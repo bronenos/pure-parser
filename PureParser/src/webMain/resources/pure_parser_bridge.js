@@ -50,6 +50,26 @@
   }
 
   function createBridge(module) {
+    // The registry holds only the resource record, never the JS owner or Kotlin wrapper.
+    var registry = typeof global.FinalizationRegistry === "function"
+      ? new global.FinalizationRegistry(release)
+      : null;
+
+    function release(resource) {
+      var parserPtr = resource.parserPtr;
+      if (!parserPtr) return;
+      resource.parserPtr = 0;
+      if (registry) registry.unregister(resource);
+      module._pure_parser_destroy(parserPtr);
+      module._free(parserPtr);
+    }
+
+    function livePointer(owner) {
+      var parserPtr = owner.resource.parserPtr;
+      if (!parserPtr) throw new Error("PureParser web handle is not available");
+      return parserPtr;
+    }
+
     function string(value) {
       var length = module.lengthBytesUTF8(value) + 1;
       var ptr = module._malloc(length);
@@ -86,34 +106,53 @@
       module: module,
       createParser: function (elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken) {
         var parserPtr = module._malloc(4);
-        var configPtr = config(elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken);
+        if (!parserPtr) throw new Error("Failed to initialize PureParser web handle");
         try {
-          module._pure_parser_init(parserPtr, configPtr);
-          return parserPtr;
-        } finally {
-          freeConfig(configPtr);
+          var configPtr = config(elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken);
+          try {
+            module._pure_parser_init(parserPtr, configPtr);
+          } finally {
+            freeConfig(configPtr);
+          }
+        } catch (error) {
+          module._free(parserPtr);
+          throw error;
         }
+
+        var resource = { parserPtr: parserPtr };
+        var owner = { resource: resource };
+        try {
+          if (registry) registry.register(owner, resource, resource);
+        } catch (error) {
+          release(resource);
+          throw error;
+        }
+        return owner;
       },
-      destroyParser: function (parserPtr) {
-        module._pure_parser_destroy(parserPtr);
-        module._free(parserPtr);
+      destroyParser: function (owner) {
+        release(owner.resource);
       },
-      reset: function (parserPtr) {
-        module._pure_parser_reset(parserPtr);
+      reset: function (owner) {
+        module._pure_parser_reset(livePointer(owner));
       },
-      assignVar: function (parserPtr, name, value) {
+      assignVar: function (owner, name, value) {
+        var parserPtr = livePointer(owner);
         withStrings([name, value], function (p) { module._pure_parser_assign_var(parserPtr, p[0], p[1]); });
       },
-      discardVar: function (parserPtr, name) {
+      discardVar: function (owner, name) {
+        var parserPtr = livePointer(owner);
         withStrings([name], function (p) { module._pure_parser_discard_var(parserPtr, p[0]); });
       },
-      enableAlias: function (parserPtr, name) {
+      enableAlias: function (owner, name) {
+        var parserPtr = livePointer(owner);
         withStrings([name], function (p) { module._pure_parser_enable_alias(parserPtr, p[0]); });
       },
-      discardAlias: function (parserPtr, name) {
+      discardAlias: function (owner, name) {
+        var parserPtr = livePointer(owner);
         withStrings([name], function (p) { module._pure_parser_discard_alias(parserPtr, p[0]); });
       },
-      executeEx: function (parserPtr, formula, collapseSpaces, resetOnFinish) {
+      executeEx: function (owner, formula, collapseSpaces, resetOnFinish) {
+        var parserPtr = livePointer(owner);
         return withStrings([formula], function (p) {
           var resultPtr = module._malloc(16);
           try {
@@ -140,17 +179,15 @@
     global.webCreateParser = function (elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken) {
       return bridge.createParser(elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken);
     };
-    global.webDestroyParser = function (parserPtr) { bridge.destroyParser(parserPtr); };
-    global.webReset = function (parserPtr) { bridge.reset(parserPtr); };
-    global.webAssignVar = function (parserPtr, name, value) { bridge.assignVar(parserPtr, name, value); };
-    global.webDiscardVar = function (parserPtr, name) { bridge.discardVar(parserPtr, name); };
-    global.webEnableAlias = function (parserPtr, name) { bridge.enableAlias(parserPtr, name); };
-    global.webDiscardAlias = function (parserPtr, name) { bridge.discardAlias(parserPtr, name); };
-    global.webExecuteEx = function (parserPtr, formula, collapseSpaces, resetOnFinish) {
-      return bridge.executeEx(parserPtr, formula, collapseSpaces, resetOnFinish);
-    };
-    global.webCacheExecuteEx = function (parserPtr, formula, collapseSpaces, resetOnFinish) {
-      global.__pureParserExecuteCache = global.webExecuteEx(parserPtr, formula, collapseSpaces, resetOnFinish);
+    global.webDestroyParser = bridge.destroyParser;
+    global.webReset = bridge.reset;
+    global.webAssignVar = bridge.assignVar;
+    global.webDiscardVar = bridge.discardVar;
+    global.webEnableAlias = bridge.enableAlias;
+    global.webDiscardAlias = bridge.discardAlias;
+    global.webExecuteEx = bridge.executeEx;
+    global.webCacheExecuteEx = function (owner, formula, collapseSpaces, resetOnFinish) {
+      global.__pureParserExecuteCache = global.webExecuteEx(owner, formula, collapseSpaces, resetOnFinish);
       return global.__pureParserExecuteCache.status;
     };
     global.webCachedExecuteOutput = function () {

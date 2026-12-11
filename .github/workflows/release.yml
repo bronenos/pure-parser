@@ -47,6 +47,13 @@ jobs:
           # Override the action default: legacy SDK 'tools' is no longer available.
           packages: 'platform-tools platforms;android-35 cmake;3.22.1'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check Web resource lifecycle
+        run: node --test tests/web-lifetime.test.cjs
+
       - name: Check native and browser runtimes
         env:
           CHROME_BIN: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
@@ -60,4 +67,5 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          body_path: ${{ hashFiles(format('docs/releases/{0}.md', github.ref_name)) != '' && format('docs/releases/{0}.md', github.ref_name) || '' }}
           generate_release_notes: true

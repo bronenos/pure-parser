@@ -3,6 +3,8 @@ package dev.bronenos.pureparser
 import kotlinx.coroutines.await
 import kotlin.js.Promise
 
+internal actual external interface WebParserOwner
+
 private fun wasmEnsureBridgeScript(): Promise<JsAny?> = js(
     """
     (function() {
@@ -31,30 +33,30 @@ private fun wasmCreateParser(
     separatorToken: String,
     aliasToken: String,
     escapeToken: String,
-): Int = js("globalThis.webCreateParser(elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken)")
+): WebParserOwner = js("globalThis.webCreateParser(elementToken, blockOpenerToken, blockCloserToken, separatorToken, aliasToken, escapeToken)")
 
-private fun wasmDestroyParser(parserPtr: Int): Unit = js("globalThis.webDestroyParser(parserPtr)")
+private fun wasmDestroyParser(owner: WebParserOwner): Unit = js("globalThis.webDestroyParser(owner)")
 
-private fun wasmReset(parserPtr: Int): Unit = js("globalThis.webReset(parserPtr)")
+private fun wasmReset(owner: WebParserOwner): Unit = js("globalThis.webReset(owner)")
 
-private fun wasmAssignVar(parserPtr: Int, name: String, value: String): Unit =
-    js("globalThis.webAssignVar(parserPtr, name, value)")
+private fun wasmAssignVar(owner: WebParserOwner, name: String, value: String): Unit =
+    js("globalThis.webAssignVar(owner, name, value)")
 
-private fun wasmDiscardVar(parserPtr: Int, name: String): Unit =
-    js("globalThis.webDiscardVar(parserPtr, name)")
+private fun wasmDiscardVar(owner: WebParserOwner, name: String): Unit =
+    js("globalThis.webDiscardVar(owner, name)")
 
-private fun wasmEnableAlias(parserPtr: Int, name: String): Unit =
-    js("globalThis.webEnableAlias(parserPtr, name)")
+private fun wasmEnableAlias(owner: WebParserOwner, name: String): Unit =
+    js("globalThis.webEnableAlias(owner, name)")
 
-private fun wasmDiscardAlias(parserPtr: Int, name: String): Unit =
-    js("globalThis.webDiscardAlias(parserPtr, name)")
+private fun wasmDiscardAlias(owner: WebParserOwner, name: String): Unit =
+    js("globalThis.webDiscardAlias(owner, name)")
 
 private fun wasmCacheExecuteEx(
-    parserPtr: Int,
+    owner: WebParserOwner,
     formula: String,
     collapseSpaces: Boolean,
     resetOnFinish: Boolean,
-): Int = js("globalThis.webCacheExecuteEx(parserPtr, formula, collapseSpaces, resetOnFinish)")
+): Int = js("globalThis.webCacheExecuteEx(owner, formula, collapseSpaces, resetOnFinish)")
 
 private fun wasmCachedOutput(): String = js("globalThis.webCachedExecuteOutput()")
 
@@ -66,7 +68,7 @@ internal actual object WebPlatformBindings {
         wasmBridgePreload().await<JsAny?>()
     }
 
-    actual fun createParser(config: PureParserConfig): Int =
+    actual fun createParser(config: PureParserConfig): WebParserOwner =
         wasmCreateParser(
             config.elementToken,
             config.blockOpenerToken,
@@ -76,37 +78,25 @@ internal actual object WebPlatformBindings {
             config.escapeToken.orEmpty(),
         )
 
-    actual fun destroyParser(parserPtr: Int) {
-        wasmDestroyParser(parserPtr)
-    }
+    actual fun destroyParser(owner: WebParserOwner) = wasmDestroyParser(owner)
 
-    actual fun reset(parserPtr: Int) {
-        wasmReset(parserPtr)
-    }
+    actual fun reset(owner: WebParserOwner) = wasmReset(owner)
 
-    actual fun assignVar(parserPtr: Int, name: String, value: String) {
-        wasmAssignVar(parserPtr, name, value)
-    }
+    actual fun assignVar(owner: WebParserOwner, name: String, value: String) = wasmAssignVar(owner, name, value)
 
-    actual fun discardVar(parserPtr: Int, name: String) {
-        wasmDiscardVar(parserPtr, name)
-    }
+    actual fun discardVar(owner: WebParserOwner, name: String) = wasmDiscardVar(owner, name)
 
-    actual fun enableAlias(parserPtr: Int, name: String) {
-        wasmEnableAlias(parserPtr, name)
-    }
+    actual fun enableAlias(owner: WebParserOwner, name: String) = wasmEnableAlias(owner, name)
 
-    actual fun discardAlias(parserPtr: Int, name: String) {
-        wasmDiscardAlias(parserPtr, name)
-    }
+    actual fun discardAlias(owner: WebParserOwner, name: String) = wasmDiscardAlias(owner, name)
 
     actual fun executeEx(
-        parserPtr: Int,
+        owner: WebParserOwner,
         formula: String,
         collapseSpaces: Boolean,
         resetOnFinish: Boolean,
     ): WebExecuteResult {
-        val status = wasmCacheExecuteEx(parserPtr, formula, collapseSpaces, resetOnFinish)
+        val status = wasmCacheExecuteEx(owner, formula, collapseSpaces, resetOnFinish)
         return WebExecuteResult(
             status = status,
             output = wasmCachedOutput(),

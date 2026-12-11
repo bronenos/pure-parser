@@ -3,6 +3,8 @@ package dev.bronenos.pureparser
 import kotlinx.coroutines.await
 import kotlin.js.Promise
 
+internal actual external interface WebParserOwner
+
 internal actual object WebPlatformBindings {
     @Suppress("UNUSED_VARIABLE")
     private val initBridge: Unit = js("require('./pure_parser_bridge.js')")
@@ -11,7 +13,7 @@ internal actual object WebPlatformBindings {
         jsBridgePreload().await()
     }
 
-    actual fun createParser(config: PureParserConfig): Int =
+    actual fun createParser(config: PureParserConfig): WebParserOwner =
         webCreateParser(
             elementToken = config.elementToken,
             blockOpenerToken = config.blockOpenerToken,
@@ -21,37 +23,25 @@ internal actual object WebPlatformBindings {
             escapeToken = config.escapeToken.orEmpty(),
         )
 
-    actual fun destroyParser(parserPtr: Int) {
-        webDestroyParser(parserPtr)
-    }
+    actual fun destroyParser(owner: WebParserOwner) = webDestroyParser(owner)
 
-    actual fun reset(parserPtr: Int) {
-        webReset(parserPtr)
-    }
+    actual fun reset(owner: WebParserOwner) = webReset(owner)
 
-    actual fun assignVar(parserPtr: Int, name: String, value: String) {
-        webAssignVar(parserPtr, name, value)
-    }
+    actual fun assignVar(owner: WebParserOwner, name: String, value: String) = webAssignVar(owner, name, value)
 
-    actual fun discardVar(parserPtr: Int, name: String) {
-        webDiscardVar(parserPtr, name)
-    }
+    actual fun discardVar(owner: WebParserOwner, name: String) = webDiscardVar(owner, name)
 
-    actual fun enableAlias(parserPtr: Int, name: String) {
-        webEnableAlias(parserPtr, name)
-    }
+    actual fun enableAlias(owner: WebParserOwner, name: String) = webEnableAlias(owner, name)
 
-    actual fun discardAlias(parserPtr: Int, name: String) {
-        webDiscardAlias(parserPtr, name)
-    }
+    actual fun discardAlias(owner: WebParserOwner, name: String) = webDiscardAlias(owner, name)
 
     actual fun executeEx(
-        parserPtr: Int,
+        owner: WebParserOwner,
         formula: String,
         collapseSpaces: Boolean,
         resetOnFinish: Boolean,
     ): WebExecuteResult {
-        val raw = webExecuteEx(parserPtr, formula, collapseSpaces, resetOnFinish)
+        val raw = webExecuteEx(owner, formula, collapseSpaces, resetOnFinish)
         return WebExecuteResult(
             status = raw.status as Int,
             output = raw.output as String,
@@ -67,17 +57,17 @@ private external fun webCreateParser(
     separatorToken: String,
     aliasToken: String,
     escapeToken: String,
-): Int = definedExternally
+): WebParserOwner = definedExternally
 
-private external fun webDestroyParser(parserPtr: Int): Unit = definedExternally
-private external fun webReset(parserPtr: Int): Unit = definedExternally
-private external fun webAssignVar(parserPtr: Int, name: String, value: String): Unit = definedExternally
-private external fun webDiscardVar(parserPtr: Int, name: String): Unit = definedExternally
-private external fun webEnableAlias(parserPtr: Int, name: String): Unit = definedExternally
-private external fun webDiscardAlias(parserPtr: Int, name: String): Unit = definedExternally
+private external fun webDestroyParser(owner: WebParserOwner): Unit = definedExternally
+private external fun webReset(owner: WebParserOwner): Unit = definedExternally
+private external fun webAssignVar(owner: WebParserOwner, name: String, value: String): Unit = definedExternally
+private external fun webDiscardVar(owner: WebParserOwner, name: String): Unit = definedExternally
+private external fun webEnableAlias(owner: WebParserOwner, name: String): Unit = definedExternally
+private external fun webDiscardAlias(owner: WebParserOwner, name: String): Unit = definedExternally
 
 private external fun webExecuteEx(
-    parserPtr: Int,
+    owner: WebParserOwner,
     formula: String,
     collapseSpaces: Boolean,
     resetOnFinish: Boolean,

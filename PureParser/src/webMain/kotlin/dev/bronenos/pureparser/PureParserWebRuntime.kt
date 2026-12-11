@@ -1,47 +1,42 @@
 package dev.bronenos.pureparser
 
 internal object PureParserWebRuntime {
-    fun createParser(config: PureParserConfig): Int {
+    fun createParser(config: PureParserConfig): WebParserOwner {
         PureParserWeb.ensureLoaded()
-
-        return WebPlatformBindings.createParser(config).also { handle ->
-            if (handle == 0) {
-                error("Failed to initialize PureParser web handle")
-            }
-        }
+        return WebPlatformBindings.createParser(config)
     }
 
-    fun destroyParser(parserPtr: Int) {
-        WebPlatformBindings.destroyParser(parserPtr)
+    fun destroyParser(owner: WebParserOwner) {
+        WebPlatformBindings.destroyParser(owner)
     }
 
-    fun reset(parserPtr: Int) {
-        WebPlatformBindings.reset(parserPtr)
+    fun reset(owner: WebParserOwner) {
+        WebPlatformBindings.reset(owner)
     }
 
-    fun assignVar(parserPtr: Int, name: String, value: String) {
-        WebPlatformBindings.assignVar(parserPtr, name, value)
+    fun assignVar(owner: WebParserOwner, name: String, value: String) {
+        WebPlatformBindings.assignVar(owner, name, value)
     }
 
-    fun discardVar(parserPtr: Int, name: String) {
-        WebPlatformBindings.discardVar(parserPtr, name)
+    fun discardVar(owner: WebParserOwner, name: String) {
+        WebPlatformBindings.discardVar(owner, name)
     }
 
-    fun enableAlias(parserPtr: Int, name: String) {
-        WebPlatformBindings.enableAlias(parserPtr, name)
+    fun enableAlias(owner: WebParserOwner, name: String) {
+        WebPlatformBindings.enableAlias(owner, name)
     }
 
-    fun discardAlias(parserPtr: Int, name: String) {
-        WebPlatformBindings.discardAlias(parserPtr, name)
+    fun discardAlias(owner: WebParserOwner, name: String) {
+        WebPlatformBindings.discardAlias(owner, name)
     }
 
     fun executeEx(
-        parserPtr: Int,
+        owner: WebParserOwner,
         formula: String,
         collapseSpaces: Boolean,
         resetOnFinish: Boolean,
     ): PureParserResult {
-        return WebPlatformBindings.executeEx(parserPtr, formula, collapseSpaces, resetOnFinish).toPureParserResult()
+        return WebPlatformBindings.executeEx(owner, formula, collapseSpaces, resetOnFinish).toPureParserResult()
     }
 }
 
