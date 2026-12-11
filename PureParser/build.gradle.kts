@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "dev.bronenos"
-version = providers.gradleProperty("releaseVersion").getOrElse("3.0.3")
+version = providers.gradleProperty("releaseVersion").getOrElse("3.0.4")
 
 val repoRoot = rootProject.projectDir
 val nativeCppSources = listOf(
@@ -52,7 +52,14 @@ kotlin {
     jvm()
 
     js {
-        browser()
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                    useConfigDirectory(project.projectDir.resolve("karma-js"))
+                }
+            }
+        }
     }
 
     wasmJs {

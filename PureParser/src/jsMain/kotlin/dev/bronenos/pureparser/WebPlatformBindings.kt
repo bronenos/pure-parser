@@ -6,10 +6,8 @@ import kotlin.js.Promise
 internal actual external interface WebParserOwner
 
 internal actual object WebPlatformBindings {
-    @Suppress("UNUSED_VARIABLE")
-    private val initBridge: Unit = js("require('./pure_parser_bridge.js')")
-
     actual suspend fun preloadBridge() {
+        importBridge().await()
         jsBridgePreload().await()
     }
 
@@ -72,5 +70,7 @@ private external fun webExecuteEx(
     collapseSpaces: Boolean,
     resetOnFinish: Boolean,
 ): dynamic = definedExternally
+
+private fun importBridge(): Promise<dynamic> = js("import('pureparser-js/pure_parser_bridge.js')")
 
 private fun jsBridgePreload(): Promise<Unit> = js("globalThis.pureParserBridgePreload()")
