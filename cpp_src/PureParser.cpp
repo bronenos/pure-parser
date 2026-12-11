@@ -10,6 +10,7 @@
 #include "PureScanner.hpp"
 #include <algorithm>
 #include <cctype>
+#include <limits>
 #include <list>
 #include <optional>
 
@@ -67,7 +68,7 @@ PureResult PureParser::executeInternal(const std::string &formula, bool collapse
     }
     else {
         // Resolve the parse tree into output, or report a resolve error.
-        const std::optional<std::string> resolved = resolveFrame(*frame);
+        const std::optional<std::string> resolved = resolveFrame(*frame, 0);
         if (!resolved.has_value()) {
             result.status = PureParserStatus::ResolveError;
             result.output.clear();
@@ -289,13 +290,13 @@ std::optional<PureElement> PureParser::recognizeBlockElement(const std::string &
 }
 
 std::optional<PureElement> PureParser::recognizeVariableElement(const std::string &input, size_t *scanned_len, size_t base_offset) {
-    // Allowed identifier symbols: letters, digits, underscore.
+    // Identifiers follow the ASCII grammar regardless of the process locale.
     const auto isIdentifierStart = [](char symbol) -> bool {
-        return isalpha(static_cast<unsigned char>(symbol)) || symbol == '_';
+        return (symbol >= 'A' && symbol <= 'Z') || (symbol >= 'a' && symbol <= 'z') || symbol == '_';
     };
 
-    const auto isIdentifierContinue = [=](char symbol) -> bool {
-        return isIdentifierStart(symbol) || isdigit(static_cast<unsigned char>(symbol));
+    const auto isIdentifierContinue = [isIdentifierStart](char symbol) -> bool {
+        return isIdentifierStart(symbol) || (symbol >= '0' && symbol <= '9');
     };
 
     if (input.empty() || !isIdentifierStart(input.front())) {
@@ -340,7 +341,7 @@ size_t PureParser::locateResolveError(const PureElement &frame) const {
     return frame.offset;
 }
 
-std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {
+std::optional<std::string> PureParser::resolveFrame(const PureElement &frame, std::uint8_t depth) {
     // A frame with an inactive alias is invalid.
     const std::string alias = frame.payload;
     if (not alias.empty() && _enabled_aliases.find(alias) == _enabled_aliases.end()) {
@@ -349,8 +350,11 @@ std::optional<std::string> PureParser::resolveFrame(const PureElement &frame) {
 
     std::string output;
     for (const auto &element : frame.children) {
-        const std::optional<std::string> element_output = resolveElement(element);
+        const std::optional<std::string> element_output = resolveElement(element, depth);
         if (element_output.has_value()) {
+            if (depth > 0 && element.type == PureElementTypeVariable && element_output->empty()) {
+                return std::nullopt;
+            }
             output += *element_output;
         }
         else {
@@ -367,21 +371,25 @@ std::optional<std::string> PureParser::resolveSlice(const PureElement &slice) {
     return slice.payload;
 }
 
-std::optional<std::string> PureParser::resolveElement(const PureElement &element) {
+std::optional<std::string> PureParser::resolveElement(const PureElement &element, std::uint8_t depth) {
     // Resolve the element according to its type.
     switch (element.type) {
-        case PureElementTypeFrame: return resolveFrame(element);
-        case PureElementTypeBlock: return resolveBlockElement(element);
+        case PureElementTypeFrame: return resolveFrame(element, depth);
+        case PureElementTypeBlock: return resolveBlockElement(element, depth);
         case PureElementTypeVariable: return resolveVariableElement(element);
         case PureElementTypeSlice: return resolveSlice(element);
         default: return std::nullopt;
     }
 }
 
-std::optional<std::string> PureParser::resolveBlockElement(const PureElement &block) {
+std::optional<std::string> PureParser::resolveBlockElement(const PureElement &block, std::uint8_t depth) {
+    // Saturate so deep nesting never wraps to the root depth (0).
+    if (depth < std::numeric_limits<std::uint8_t>::max()) {
+        ++depth;
+    }
     // A block resolves to the first valid child frame.
     for (const auto &element : block.children) {
-        const std::optional<std::string> element_output = resolveElement(element);
+        const std::optional<std::string> element_output = resolveElement(element, depth);
         if (element_output.has_value()) {
             return *element_output;
         }

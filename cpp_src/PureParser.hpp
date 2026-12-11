@@ -15,6 +15,7 @@
 #include <set>
 #include <optional>
 #include <cstddef>
+#include <cstdint>
 
 class PureScanner;
 
@@ -108,10 +109,10 @@ private:
     std::optional<PureElement> recognizeBlockElement(const std::string &input, size_t *scanned_len, size_t base_offset);
     std::optional<PureElement> recognizeVariableElement(const std::string &input, size_t *scanned_len, size_t base_offset);
 
-    std::optional<std::string> resolveFrame(const PureElement &frame);
+    std::optional<std::string> resolveFrame(const PureElement &frame, std::uint8_t depth);
     std::optional<std::string> resolveSlice(const PureElement &slice);
-    std::optional<std::string> resolveElement(const PureElement &element);
-    std::optional<std::string> resolveBlockElement(const PureElement &block);
+    std::optional<std::string> resolveElement(const PureElement &element, std::uint8_t depth);
+    std::optional<std::string> resolveBlockElement(const PureElement &block, std::uint8_t depth);
     std::optional<std::string> resolveVariableElement(const PureElement &variable);
 
     std::string removeExtraSpaces(const std::string &string);

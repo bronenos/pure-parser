@@ -45,7 +45,7 @@ The alias token is configurable too. With default tokens, aliases look like `:na
 1. A **frame** resolves by concatenating all child elements. If any child is invalid, the frame is invalid.
 2. A **block** resolves to the first valid frame. If every frame is invalid, the block resolves to an empty string.
 3. An **aliased frame** is invalid unless its alias is enabled.
-4. A **variable** is invalid unless it has an assigned value.
+4. A **variable** is invalid unless it has an assigned value. Inside a block, a zero-length variable value also invalidates that frame, so the next alternative is tried. Whitespace-only values are not empty. At the root, an assigned empty string still resolves successfully.
 5. `execute()` returns an empty string when the root frame cannot be resolved.
 6. `executeEx()` reports `ResolveError` in that case, and `error_offset` points at the offending top-level variable (or the aliased frame) when it can be located.
 7. Recoverable parse anomalies (for example an unclosed `&[` with default tokens) are treated as literal text; `execute()` and `executeEx()` both return the produced output with `Success` when the root frame resolves.
