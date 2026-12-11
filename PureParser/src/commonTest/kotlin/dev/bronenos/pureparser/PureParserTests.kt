@@ -9,12 +9,12 @@ import kotlin.test.assertTrue
 /**
  * Cross-platform behavioral contract ported from [tests/swift/PureParserTests.swift].
  *
- * Formulas use [PureParserConfig.kotlin] (`&` element token) unless a test needs custom tokens.
+ * Formulas use [PureParserConfig.standard] (`&` element token) unless a test needs custom tokens.
  */
 class PureParserTests {
     @Test
     fun regressionPlain() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         assertEquals(
             "Hello world",
             parser.execute("Hello world", collapseSpaces = true, resetOnFinish = true),
@@ -23,7 +23,6 @@ class PureParserTests {
 
     @Test
     fun regressionVariable() = runParserTest {
-        assertEquals(PureParserConfig.standard, PureParserConfig.kotlin)
         val parser = PureParser()
         parser.assign(variable = "name", value = "Stan")
         assertEquals(
@@ -34,7 +33,7 @@ class PureParserTests {
 
     @Test
     fun executeExSuccess() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         parser.assign(variable = "name", value = "Stan")
         val result = parser.executeEx("Hello, &name", collapseSpaces = true, resetOnFinish = true)
         assertEquals(PureParserStatus.Success, result.status)
@@ -44,7 +43,7 @@ class PureParserTests {
 
     @Test
     fun executeExResolveError() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val result = parser.executeEx("&name", collapseSpaces = true, resetOnFinish = true)
         assertEquals(PureParserStatus.ResolveError, result.status)
         assertEquals("", result.output)
@@ -52,7 +51,7 @@ class PureParserTests {
 
     @Test
     fun executeExUnclosedBlockStillSucceeds() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val result = parser.executeEx("ok &[unterminated", collapseSpaces = false, resetOnFinish = true)
         assertEquals(PureParserStatus.Success, result.status)
         assertEquals("ok &[unterminated", result.output)
@@ -61,7 +60,7 @@ class PureParserTests {
 
     @Test
     fun inactiveBlock() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val output = parser.execute(
             "Congrats! You saved it &[in folder '&folder'].",
             collapseSpaces = true,
@@ -72,7 +71,7 @@ class PureParserTests {
 
     @Test
     fun complexAlias() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val formula =
             "&[Agent &creatorName ## You] changed reminder &comment &[:target: for &[&targetName ## you]] on &date at &time"
         parser.assign(variable = "comment", value = "Check his payment")
@@ -88,7 +87,7 @@ class PureParserTests {
 
     @Test
     fun unicodeValue() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         parser.assign(variable = "greeting", value = "Привет")
         assertEquals(
             "Привет, world",
@@ -98,7 +97,7 @@ class PureParserTests {
 
     @Test
     fun collapseSpaces() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         assertEquals(
             "padded text",
             parser.execute("  padded  text  ", collapseSpaces = true, resetOnFinish = true),
@@ -111,7 +110,7 @@ class PureParserTests {
 
     @Test
     fun resetAfterResolveError() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         parser.assign(variable = "x", value = "1")
         val failed = parser.executeEx("&missing", collapseSpaces = true, resetOnFinish = true)
         assertEquals(PureParserStatus.ResolveError, failed.status)
@@ -121,7 +120,7 @@ class PureParserTests {
 
     @Test
     fun nestedBlockUnclosedStillSucceeds() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val result = parser.executeEx("ok &[&[unclosed", collapseSpaces = false, resetOnFinish = true)
         assertEquals(PureParserStatus.Success, result.status)
         assertNull(result.errorOffset)
@@ -129,7 +128,7 @@ class PureParserTests {
 
     @Test
     fun digitFirstNotVariable() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         assertEquals(
             "&1name",
             parser.execute("&1name", collapseSpaces = true, resetOnFinish = true),
@@ -180,7 +179,7 @@ class PureParserTests {
 
     @Test
     fun readmeCouponAliases() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons]"
 
         assertEquals(
@@ -209,7 +208,7 @@ class PureParserTests {
 
     @Test
     fun reset() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         parser.assign(variable = "x", value = "1")
         assertEquals(
             "value=1",
@@ -231,7 +230,7 @@ class PureParserTests {
 
     @Test
     fun executeExResolveErrorReportsOffset() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val result = parser.executeEx("&name", collapseSpaces = true, resetOnFinish = true)
         assertEquals(PureParserStatus.ResolveError, result.status)
         assertNotNull(result.errorOffset)
@@ -240,7 +239,7 @@ class PureParserTests {
 
     @Test
     fun resetOnFinishClearsStateForNextExecution() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons]"
 
         parser.activate(alias = "one", enabled = true)
@@ -250,7 +249,7 @@ class PureParserTests {
 
     @Test
     fun readmeCouponExample() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val formula =
             "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
@@ -267,7 +266,7 @@ class PureParserTests {
     @Test
     fun createDestroyCycleDoesNotCrash() = runParserTest {
         repeat(100) {
-            val parser = PureParser(PureParserConfig.kotlin)
+            val parser = PureParser(PureParserConfig.standard)
             parser.assign(variable = "name", value = "Ada")
             val result = parser.executeEx("Hello, &name", collapseSpaces = true, resetOnFinish = true)
             assertEquals(PureParserStatus.Success, result.status)

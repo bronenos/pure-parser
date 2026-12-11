@@ -114,7 +114,7 @@ Both presets use `&`, which does not trigger Kotlin string interpolation:
 import dev.bronenos.pureparser.PureParser
 import dev.bronenos.pureparser.PureParserConfig
 
-val parser = PureParser(PureParserConfig.kotlin)
+val parser = PureParser(PureParserConfig.standard)
 val formula =
     "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
@@ -131,9 +131,8 @@ val output = parser.execute(formula, collapseSpaces = true, resetOnFinish = true
 | Preset | `elementToken` | When to use |
 |--------|----------------|-------------|
 | `PureParserConfig.standard` | `&` | Same as C/Swift API defaults |
-| `PureParserConfig.kotlin` | `&` | Kotlin string literals (recommended for KMP) |
 
-Both presets share block opener `[`, separator `##`, alias `:`, and optional `escapeToken`.
+The standard preset uses block delimiters `[` and `]`, separator `##`, alias `:`, and no escape token. Migrate from the deprecated `PureParserConfig.kotlin` alias to `PureParserConfig.standard`; no template changes are required.
 
 ### executeEx
 
@@ -159,7 +158,7 @@ import kotlinx.coroutines.test.runTest // or your coroutine scope
 
 runTest {
     PureParserWeb.preload()
-    val parser = PureParser(PureParserConfig.kotlin)
+    val parser = PureParser(PureParserConfig.standard)
     // ...
 }
 ```
@@ -187,7 +186,7 @@ import kotlin.test.assertEquals
 class PureParserSmokeTest {
     @Test
     fun readmeCouponExample() {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val formula =
             "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 

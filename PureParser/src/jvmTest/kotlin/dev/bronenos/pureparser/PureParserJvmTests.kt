@@ -10,7 +10,7 @@ class PureParserJvmTests {
         val original = System.getProperty("java.library.path")
         try {
             System.setProperty("java.library.path", "")
-            val parser = PureParser(PureParserConfig.kotlin)
+            val parser = PureParser(PureParserConfig.standard)
             parser.assign(variable = "name", value = "JVM")
             assertEquals(
                 "Hello, JVM",

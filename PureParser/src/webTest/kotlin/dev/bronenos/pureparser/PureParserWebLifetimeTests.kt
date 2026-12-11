@@ -12,7 +12,7 @@ class PureParserWebLifetimeTests {
         PureParserWeb.preload()
         installOwnerProbe()
         try {
-            val parser = PureParser(PureParserConfig.kotlin)
+            val parser = PureParser(PureParserConfig.standard)
             try {
                 parser.assign("name", "first")
                 assertEquals("Hello, first", parser.execute("Hello, &name", true, true))

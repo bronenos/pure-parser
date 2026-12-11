@@ -2,7 +2,17 @@ pluginManagement { repositories { gradlePluginPortal(); mavenCentral() } }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        mavenLocal { content { includeGroup("dev.bronenos") } }
+        if (providers.gradleProperty("usePublishedPackage").isPresent) {
+            maven("https://maven.pkg.github.com/bronenos/pure-parser") {
+                content { includeGroup("dev.bronenos") }
+                credentials {
+                    username = providers.gradleProperty("gpr.user").orElse(providers.environmentVariable("GPR_USER")).orNull
+                    password = providers.gradleProperty("gpr.key").orElse(providers.environmentVariable("GPR_KEY")).orNull
+                }
+            }
+        } else {
+            mavenLocal { content { includeGroup("dev.bronenos") } }
+        }
         mavenCentral()
         ivy("https://nodejs.org/dist") {
             patternLayout { artifact("v[revision]/[artifact]-v[revision]-[classifier].[ext]") }

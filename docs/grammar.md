@@ -20,7 +20,7 @@ Both Kotlin presets use the same default `&` token as the native APIs.
 See [integrations/kmp.md](integrations/kmp.md) for KMP setup and examples.
 
 ```kotlin
-val parser = PureParser(PureParserConfig.kotlin)
+val parser = PureParser(PureParserConfig.standard)
 val formula = "Hello &name &[:vip: from support ## from PureParser]"
 ```
 
@@ -66,7 +66,7 @@ Escaped brackets are also ignored while matching block boundaries, so `&[literal
 
 Escaping is disabled when `escape_token` is empty, preserving backward compatibility.
 
-Escaping uses the configured tokens. For example, with `PureParserConfig.kotlin` and `escapeToken = "\\"`, `\&` emits a literal `&`.
+Escaping uses the configured tokens. For example, with `PureParserConfig.standard` and `escapeToken = "\\"`, `\&` emits a literal `&`.
 
 ## Edge cases
 

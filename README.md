@@ -57,7 +57,7 @@ pod 'PureParser', '~> 3.0'
 implementation("dev.bronenos:pureparser:3.0.2")
 ```
 
-KMP artifacts are distributed through GitHub Packages once the version is published, so consumers must add the GitHub Packages Maven repository before resolving this dependency. Before a release is published, use the `includeBuild` flow in [docs/integrations/kmp.md](docs/integrations/kmp.md). The same guide covers repository credentials, web preload, and `PureParserConfig.kotlin`.
+KMP artifacts are distributed through GitHub Packages once the version is published, so consumers must add the GitHub Packages Maven repository before resolving this dependency. Before a release is published, use the `includeBuild` flow in [docs/integrations/kmp.md](docs/integrations/kmp.md). The same guide covers repository credentials, web preload, and `PureParserConfig.standard`.
 
 ## Usage
 
@@ -144,7 +144,7 @@ and run them by `make swift_run`
 ### Kotlin example
 
 ```kotlin
-val parser = PureParser(PureParserConfig.kotlin)
+val parser = PureParser(PureParserConfig.standard)
 val formula = "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 
 parser.activate(alias = "one", enabled = true)
@@ -155,7 +155,7 @@ val output = parser.execute(formula, collapseSpaces = true, resetOnFinish = true
 
 > You have one coupon expiring on 11/11/19
 
-`PureParserConfig.kotlin` uses `&` as the element token so Kotlin string literals avoid `$` interpolation. For web targets (`js`, `wasmJs`), call `PureParserWeb.preload()` before creating a parser. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
+`PureParserConfig.standard` uses `&` as the element token so Kotlin string literals avoid `$` interpolation. For web targets (`js`, `wasmJs`), call `PureParserWeb.preload()` before creating a parser. See [docs/integrations/kmp.md](docs/integrations/kmp.md).
 
 ## What's inside
 

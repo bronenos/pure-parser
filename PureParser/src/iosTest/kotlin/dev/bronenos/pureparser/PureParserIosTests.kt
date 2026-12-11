@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 class PureParserIosTests {
     @Test
     fun iosSmokeReadmeCoupon() = runParserTest {
-        val parser = PureParser(PureParserConfig.kotlin)
+        val parser = PureParser(PureParserConfig.standard)
         val formula =
             "You have &[:none: no coupons ## :one: one coupon ## &number coupons] &[:expiring: expiring on &date]"
 

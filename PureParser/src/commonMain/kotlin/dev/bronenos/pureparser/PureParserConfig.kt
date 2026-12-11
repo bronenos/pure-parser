@@ -3,7 +3,7 @@ package dev.bronenos.pureparser
 /**
  * Parser token configuration.
  *
- * [standard] and [kotlin] match `pure_parser_config_set_default()`.
+ * [standard] matches `pure_parser_config_set_default()`.
  */
 data class PureParserConfig(
     val elementToken: String,
@@ -24,6 +24,7 @@ data class PureParserConfig(
         )
 
         /** Source-compatible preset name; identical to [standard] since 3.0. */
+        @Deprecated("Use PureParserConfig.standard instead.", ReplaceWith("PureParserConfig.standard"))
         val kotlin: PureParserConfig = standard
     }
 }
